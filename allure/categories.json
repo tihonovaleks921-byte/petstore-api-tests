@@ -1,0 +1,45 @@
+[
+  {
+    "name": "Server errors (5xx)",
+    "messageRegex": ".*got 5\\d\\d.*",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ]
+  },
+  {
+    "name": "Contract mismatch (response schema)",
+    "messageRegex": ".*(does not match|is not JSON).*",
+    "matchedStatuses": [
+      "failed"
+    ]
+  },
+  {
+    "name": "Unexpected status code",
+    "messageRegex": ".*expected \\d{3}, got \\d{3}.*",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ]
+  },
+  {
+    "name": "Network and timeouts",
+    "traceRegex": ".*(ConnectionError|ConnectTimeout|ReadTimeout|Timeout).*",
+    "matchedStatuses": [
+      "broken",
+      "failed"
+    ]
+  },
+  {
+    "name": "Assertion failures",
+    "matchedStatuses": [
+      "failed"
+    ]
+  },
+  {
+    "name": "Test code errors",
+    "matchedStatuses": [
+      "broken"
+    ]
+  }
+]

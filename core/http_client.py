@@ -82,14 +82,29 @@ class HttpClient:
         if resp_body:
             logger.debug("Response body:\n%s", resp_body[:MAX_LOGGED_BODY])
 
+        allure.attach(_as_curl(req), name="request (curl)", attachment_type=allure.attachment_type.TEXT)
+        if req_body:
+            allure.attach(req_body, name="request body", attachment_type=_attachment_type(req_body))
         allure.attach(
-            f"{req.method} {req.url}\n\nHeaders: {dict(req.headers)}\n\n{req_body}",
-            name="request",
+            f"{response.status_code} {response.reason} ({elapsed_ms} ms)\n\n"
+            + "\n".join(f"{k}: {v}" for k, v in response.headers.items()),
+            name=f"response {response.status_code}",
             attachment_type=allure.attachment_type.TEXT,
         )
-        allure.attach(
-            f"Status: {response.status_code} ({elapsed_ms} ms)\n\n"
-            f"Headers: {dict(response.headers)}\n\n{resp_body}",
-            name="response",
-            attachment_type=allure.attachment_type.TEXT,
-        )
+        if resp_body:
+            allure.attach(resp_body, name="response body", attachment_type=_attachment_type(resp_body))
+
+
+def _attachment_type(body: str):
+    return allure.attachment_type.JSON if body.lstrip().startswith(("{", "[")) else allure.attachment_type.TEXT
+
+
+def _as_curl(req: requests.PreparedRequest) -> str:
+    """Reproducible curl command for the request, as shown in the Allure report."""
+    skip = {"User-Agent", "Accept-Encoding", "Connection", "Content-Length"}
+    parts = [f"curl -X {req.method} '{req.url}'"]
+    parts += [f"-H '{k}: {v}'" for k, v in req.headers.items() if k not in skip]
+    if req.body:
+        body = req.body.decode("utf-8", errors="replace") if isinstance(req.body, bytes) else req.body
+        parts.append("-d '" + body.replace("'", "'\\''") + "'")
+    return " \\\n  ".join(parts)

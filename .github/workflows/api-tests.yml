@@ -4,25 +4,38 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
-    inputs:
-      marker:
-        description: "pytest -m expression (e.g. smoke)"
-        required: false
-        default: ""
   schedule:
     - cron: "0 6 * * 1-5"   # weekdays, 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      env:
+        description: "Environment (config/envs/<name>.env)"
+        type: choice
+        options: [all, demo, local]
+        default: all
+      marker:
+        description: "pytest -m expression, e.g. smoke"
+        required: false
+        default: ""
 
-permissions:
-  contents: read
-  checks: write   # for the test summary
+concurrency:
+  group: api-tests-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  api-tests:
+  tests:
+    name: tests (${{ matrix.env }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      checks: write          # test summary
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.env != 'all') && format('["{0}"]', inputs.env) || '["demo","local"]') }}
     env:
-      BASE_URL: ${{ vars.BASE_URL || 'https://petstore.swagger.io/v2' }}
+      ENV: ${{ matrix.env }}
       API_KEY: ${{ secrets.PETSTORE_API_KEY || 'special-key' }}
     steps:
       - uses: actions/checkout@v4
@@ -35,19 +48,47 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Start local Petstore (Docker)
+        if: matrix.env == 'local'
+        run: |
+          docker run -d --name petstore -p 8080:8080 -e SWAGGER_BASE_PATH=/v2 swaggerapi/petstore
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/v2/store/inventory > /dev/null && echo "Petstore is up" && exit 0
+            sleep 2
+          done
+          docker logs petstore
+          exit 1
+
       - name: Run tests
-        # --reruns: the public demo server is shared and occasionally answers
-        # 5xx or stale data. Reruns are listed separately in the report.
+        # --reruns: the public demo server is shared and sometimes answers 5xx or
+        # stale data. Reruns are shown separately in the report.
         run: >
           pytest -n 4 --reruns 2 --reruns-delay 2
-          --junitxml=reports/junit.xml
-          ${{ github.event.inputs.marker && format('-m "{0}"', github.event.inputs.marker) || '' }}
+          --junitxml=reports/junit-${{ matrix.env }}.xml
+          ${{ inputs.marker && format('-m "{0}"', inputs.marker) || '' }}
+
+      - name: Add CI info to Allure results
+        if: always()
+        run: |
+          mkdir -p allure-results
+          cat > allure-results/executor.json <<JSON
+          {
+            "name": "GitHub Actions",
+            "type": "github",
+            "url": "${{ github.server_url }}/${{ github.repository }}",
+            "buildOrder": ${{ github.run_number }},
+            "buildName": "${{ github.workflow }} #${{ github.run_number }} (${{ matrix.env }})",
+            "buildUrl": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+            "reportName": "Petstore API tests: ${{ matrix.env }}",
+            "reportUrl": "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/${{ matrix.env }}/"
+          }
+          JSON
 
       - name: Upload Allure results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results
+          name: allure-results-${{ matrix.env }}
           path: allure-results
           retention-days: 14
 
@@ -55,7 +96,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: junit-and-logs
+          name: junit-and-logs-${{ matrix.env }}
           path: |
             reports/
             logs/
@@ -65,4 +106,77 @@ jobs:
         if: always()
         uses: mikepenz/action-junit-report@v4
         with:
-          report_paths: reports/junit.xml
+          report_paths: reports/junit-${{ matrix.env }}.xml
+          check_name: JUnit report (${{ matrix.env }})
+
+  allure-report:
+    # Builds the Allure HTML report (with history of earlier runs) for every
+    # environment and publishes it to the gh-pages branch.
+    needs: tests
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write        # push to gh-pages
+    steps:
+      - name: Get current reports from gh-pages
+        uses: actions/checkout@v4
+        continue-on-error: true    # the branch does not exist before the first publish
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Download Allure results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: results
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Allure CLI
+        run: npm install -g allure-commandline@2
+
+      - name: Generate reports
+        run: |
+          mkdir -p site
+          rm -rf site/.git
+          for dir in results/allure-results-*; do
+            env_name="${dir#results/allure-results-}"
+            # Keep trend charts: carry the history of the previous report over.
+            if [ -d "site/$env_name/history" ]; then
+              cp -r "site/$env_name/history" "$dir/history"
+            fi
+            allure generate "$dir" -o "report-$env_name" --clean
+            rm -rf "site/$env_name"
+            mv "report-$env_name" "site/$env_name"
+          done
+          {
+            echo '<!doctype html><html lang="ru"><meta charset="utf-8">'
+            echo '<title>Petstore API tests: Allure reports</title>'
+            echo '<body style="font-family:sans-serif;max-width:40rem;margin:3rem auto">'
+            echo '<h1>Allure-отчёты</h1><ul>'
+            for d in site/*/; do
+              n=$(basename "$d")
+              echo "<li><a href=\"$n/\">$n</a></li>"
+            done
+            echo "</ul><p>Последний запуск: <a href=\"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\">#${{ github.run_number }}</a></p></body></html>"
+          } > site/index.html
+          touch site/.nojekyll
+
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: site
+          force_orphan: true
+          commit_message: "Allure report for run #${{ github.run_number }}"
+
+      - name: Link to the report
+        run: |
+          echo "### Allure reports" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" >> "$GITHUB_STEP_SUMMARY"

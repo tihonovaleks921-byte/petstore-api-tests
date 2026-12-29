@@ -4,7 +4,7 @@ from typing import Iterator
 import pytest
 
 from api import PetApi, StoreApi, UserApi
-from core.config import settings
+from core.config import Settings
 from core.http_client import HttpClient
 from data.factories import build_order, build_pet, build_user
 from models import Order, Pet, User
@@ -14,10 +14,16 @@ from utils.waiters import wait_for_status, wait_until
 logger = logging.getLogger("fixtures")
 
 
-# ---------- clients ----------
+# ---------- settings and clients ----------
 
 @pytest.fixture(scope="session")
-def http() -> Iterator[HttpClient]:
+def settings(pytestconfig) -> Settings:
+    """Settings of the environment chosen with --env / ENV (see core/config.py)."""
+    return pytestconfig.settings
+
+
+@pytest.fixture(scope="session")
+def http(settings) -> Iterator[HttpClient]:
     client = HttpClient(
         base_url=settings.base_url,
         timeout=settings.request_timeout,
@@ -43,7 +49,7 @@ def user_api(http) -> UserApi:
 
 
 @pytest.fixture(scope="session")
-def wait():
+def wait(settings):
     """wait(call, expected_status) with the timeout from settings."""
     def _wait(call, expected: int):
         return wait_for_status(call, expected, timeout=settings.consistency_timeout)
@@ -51,7 +57,7 @@ def wait():
 
 
 @pytest.fixture(scope="session")
-def wait_for():
+def wait_for(settings):
     """wait_for(call, condition) with the timeout from settings."""
     def _wait_for(call, condition):
         return wait_until(call, condition, timeout=settings.consistency_timeout)
@@ -106,9 +112,3 @@ def _cleanup(kind: str, key, delete_call) -> None:
     response = delete_call()
     if response.status_code not in (200, 404):
         logger.warning("Cleanup of %s %s returned %s", kind, key, response.status_code)
-
-
-# ---------- reporting ----------
-
-def pytest_report_header(config):
-    return f"Petstore base URL: {settings.base_url}"

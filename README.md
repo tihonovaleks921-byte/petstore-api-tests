@@ -10,7 +10,9 @@
 - **Фабрики тестовых данных** на Faker: уникальные ID, чтобы не пересекаться с чужими данными на общем сервере и при параллельном запуске.
 - **Фикстуры с автоочисткой**: созданные питомцы, заказы и пользователи удаляются после теста, даже если он упал.
 - **Ожидание согласованности данных** (`utils/waiters.py`): объяснение ниже, в разделе про нестабильность.
-- **Логирование** каждого запроса и ответа в `logs/tests.log` и вложения в Allure-отчёт.
+- **Окружения**: конфиг на каждое окружение в `config/envs/`, выбор через `--env` или переменную `ENV`.
+- **Allure-отчёты**: шаги по каждому запросу, curl-команда, тела запроса и ответа, окружение, категории падений, история запусков. CI публикует отчёт на GitHub Pages.
+- **Логирование** каждого запроса и ответа в `logs/tests.log`.
 - **Маркеры**: `smoke`, `regression`, `negative`, `pet`, `store`, `user`.
 - **Параметризация**: статусы питомцев и заказов, невалидные ID, битые тела запросов, оба способа массового создания пользователей.
 - **GitHub Actions**: запуск на push, pull request, по расписанию и вручную с выбором маркера.
@@ -21,9 +23,11 @@
 
 ```
 petstore-api-tests/
+├── allure/categories.json  # категории падений для Allure
 ├── api/                    # клиенты эндпоинтов: PetApi, StoreApi, UserApi
+├── config/envs/            # demo.env, local.env, _template.env
 ├── core/
-│   ├── config.py           # настройки из переменных окружения и .env
+│   ├── config.py           # загрузка настроек выбранного окружения
 │   └── http_client.py      # обёртка над requests: логи, Allure, ретраи
 ├── data/factories.py       # build_pet, build_order, build_user
 ├── models/                 # pydantic-модели: Pet, Order, User, ApiResponse
@@ -35,6 +39,7 @@ petstore-api-tests/
 │   ├── pet/                # CRUD, поиск по статусу, негативные
 │   ├── store/              # инвентарь, заказы, негативные
 │   └── user/               # CRUD, массовое создание, логин/логаут, негативные
+├── conftest.py             # опция --env и метаданные для Allure
 ├── .github/workflows/api-tests.yml
 ├── .env.example
 ├── pytest.ini
@@ -60,34 +65,65 @@ pytest
 pytest -m smoke                    # только критичный путь
 pytest -m "pet and negative"       # негативные тесты /pet
 pytest tests/store                 # одна папка
+pytest --env local                 # другое окружение
 pytest -n 4                        # параллельно (pytest-xdist)
 pytest --reruns 2 --reruns-delay 2 # перезапуск упавших (pytest-rerunfailures)
 pytest -o log_cli=true             # логи запросов прямо в консоль
 ```
 
-## Настройки
+## Окружения
 
-Задаются переменными окружения или файлом `.env` (пример в `.env.example`):
+Каждое окружение описано файлом в `config/envs/`:
 
-| Переменная | По умолчанию | Назначение |
+| Окружение | Файл | Что это |
 |---|---|---|
-| `BASE_URL` | `https://petstore.swagger.io/v2` | адрес API |
-| `API_KEY` | `special-key` | заголовок `api_key` |
-| `REQUEST_TIMEOUT` | `15` | таймаут запроса, секунды |
-| `CONSISTENCY_TIMEOUT` | `10` | сколько ждать, пока запись станет видна, секунды |
-| `LOG_LEVEL` | `INFO` | уровень логов |
+| `demo` (по умолчанию) | `demo.env` | публичный сервер `https://petstore.swagger.io/v2` |
+| `local` | `local.env` | Petstore в Docker на `http://localhost:8080/v2` |
 
-Можно гонять тесты против локального Petstore, поменяв только `BASE_URL`.
+Окружение выбирается так, первое найденное побеждает:
+
+1. опция `pytest --env local`;
+2. переменная `ENV=local pytest`;
+3. `demo`.
+
+Внутри окружения значения берутся по убыванию приоритета: переменные окружения процесса, локальный файл `.env` в корне (не коммитится, пример в `.env.example`), файл `config/envs/<имя>.env`, значения по умолчанию. Поэтому секреты вроде `API_KEY` в файлы окружений не кладутся, а передаются переменными, например из секретов CI.
+
+| Переменная | Назначение |
+|---|---|
+| `BASE_URL` | адрес API |
+| `API_KEY` | заголовок `api_key`, по умолчанию `special-key` |
+| `REQUEST_TIMEOUT` | таймаут запроса, секунды |
+| `CONSISTENCY_TIMEOUT` | сколько ждать, пока запись станет видна, секунды |
+| `LOG_LEVEL` | уровень логов HTTP-клиента (`DEBUG` пишет тела запросов и ответов) |
+
+Запустить Petstore локально:
+
+```bash
+docker run -d --name petstore -p 8080:8080 -e SWAGGER_BASE_PATH=/v2 swaggerapi/petstore
+pytest --env local
+```
+
+Добавить окружение, например `stage`: скопируйте `config/envs/_template.env` в `config/envs/stage.env`, впишите адрес и запускайте `pytest --env stage`. Если указать несуществующее окружение, pytest сразу остановится и покажет список доступных.
+
+Выбранное окружение и адрес видны в шапке вывода pytest и в блоке Environment Allure-отчёта.
 
 ## Allure-отчёт
 
-Результаты пишутся в `allure-results/` при каждом запуске. Для просмотра нужен [Allure CLI](https://allurereport.org/docs/install/):
+Результаты пишутся в `allure-results/` при каждом запуске. Для просмотра нужен [Allure CLI](https://allurereport.org/docs/install/) и Java:
 
 ```bash
 allure serve allure-results
 ```
 
-В отчёте тесты сгруппированы по feature (Pet, Store, User) и story, у каждого шага есть вложения с запросом и ответом.
+Что есть в отчёте:
+
+- **Шаги**: каждый HTTP-запрос отдельным шагом, с вложениями: curl-команда для повтора, тело запроса, статус и заголовки ответа, тело ответа (JSON подсвечивается).
+- **Названия** тестов в читаемом виде, они строятся из имени функции: `test_create_pet_returns_created_pet` превращается в «Create pet returns created pet». Своё название можно задать через `@allure.title`.
+- **Группировка** по feature (Pet, Store, User) и story, теги из маркеров pytest и тег окружения `env:demo` или `env:local`.
+- **Severity**: smoke-тесты critical, негативные minor, остальные normal.
+- **Environment**: окружение, адрес API, версии Python и pytest, коммит, где запускалось.
+- **Categories** (`allure/categories.json`): падения разложены на 5xx от сервера, несоответствие схеме, неожиданный код ответа, сетевые ошибки и прочее.
+- **История и тренды** между запусками в CI.
 
 ## Нестабильность публичного сервера
 
@@ -100,7 +136,14 @@ allure serve allure-results
 
 ## CI
 
-Workflow `.github/workflows/api-tests.yml` ставит зависимости, запускает тесты в 4 потока и сохраняет артефакты: `allure-results`, JUnit-отчёт и логи. Адрес API можно переопределить переменной репозитория `BASE_URL`, ключ хранится в секрете `PETSTORE_API_KEY`. При ручном запуске можно указать маркер, например `smoke`.
+Workflow `.github/workflows/api-tests.yml` запускается на push в `main`, на pull request, по будням по расписанию и вручную.
+
+1. **tests**: матрица из двух окружений, `demo` (публичный сервер) и `local` (Petstore поднимается в Docker прямо в job). Тесты идут в 4 потока с `--reruns 2`. Сохраняются артефакты: `allure-results-<env>`, JUnit-отчёт и логи. При ручном запуске можно выбрать окружение и маркер, например `smoke`.
+2. **allure-report**: после запусков из `main` собирает HTML-отчёт по каждому окружению с историей прошлых запусков и публикует его в ветку `gh-pages`. Отчёты открываются по адресу `https://<владелец>.github.io/petstore-api-tests/`, у каждого окружения своя страница.
+
+Чтобы страница с отчётами открывалась, один раз включите GitHub Pages: Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages`, папка `/ (root)`.
+
+Ключ API можно переопределить секретом репозитория `PETSTORE_API_KEY`.
 
 ## Как добавить тест
 
