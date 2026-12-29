@@ -3,44 +3,48 @@ import pytest
 
 from data.factories import build_pet
 from models import PetStatus
-from utils.assertions import assert_status
+from utils.assertions import check_all_have_field, check_contains_id, check_json_list, check_status
 
 pytestmark = [pytest.mark.pet, allure.feature("Pet"), allure.story("Find by status")]
 
 
+@allure.title("Поиск по статусу возвращает только этот статус: {param_id}")
+@allure.severity(allure.severity_level.CRITICAL)
 @pytest.mark.smoke
 @pytest.mark.parametrize("status", list(PetStatus), ids=lambda s: s.value)
 def test_find_by_status_returns_only_requested_status(pet_api, status):
     response = pet_api.find_by_status(status)
 
-    assert_status(response, 200)
-    pets = response.json()
-    assert isinstance(pets, list)
+    check_status(response, 200)
     # Only the status is checked: the shared demo database contains other
     # people's records, some of which do not follow the schema.
-    wrong = [p.get("id") for p in pets if p.get("status") != status.value]
-    assert not wrong, f"Pets with a status other than {status.value}: {wrong[:10]}"
+    check_all_have_field(check_json_list(response), "status", {status.value}, "found pets")
 
 
+@allure.title("Созданный питомец находится по своему статусу")
+@allure.severity(allure.severity_level.NORMAL)
 @pytest.mark.regression
 def test_created_pet_is_found_by_its_status(pet_api, wait_for, cleanup):
-    pet = build_pet(status=PetStatus.PENDING)
-    cleanup.append(lambda: pet_api.delete(pet.id))
-    assert_status(pet_api.create(pet), 200)
+    with allure.step("Создать питомца со статусом pending"):
+        pet = build_pet(status=PetStatus.PENDING)
+        cleanup.append(lambda: pet_api.delete(pet.id))
+        check_status(pet_api.create(pet), 200)
 
-    def contains_pet(response):
-        return response.status_code == 200 and pet.id in {p.get("id") for p in response.json()}
+    with allure.step("Искать pending-питомцев, пока созданный не появится в выдаче"):
+        response = wait_for(
+            lambda: pet_api.find_by_status(PetStatus.PENDING),
+            lambda r: r.status_code == 200 and pet.id in {p.get("id") for p in r.json()},
+        )
 
-    response = wait_for(lambda: pet_api.find_by_status(PetStatus.PENDING), contains_pet)
-
-    assert_status(response, 200)
-    assert contains_pet(response), f"Pet {pet.id} not found among pending pets"
+    check_status(response, 200)
+    check_contains_id(check_json_list(response), pet.id, "pending pets")
 
 
+@allure.title("Поиск сразу по нескольким статусам")
+@allure.severity(allure.severity_level.NORMAL)
 @pytest.mark.regression
 def test_find_by_several_statuses(pet_api):
     response = pet_api.find_by_status(PetStatus.PENDING, PetStatus.SOLD)
 
-    assert_status(response, 200)
-    statuses = {p.get("status") for p in response.json()}
-    assert statuses <= {"pending", "sold"}
+    check_status(response, 200)
+    check_all_have_field(check_json_list(response), "status", {"pending", "sold"}, "found pets")

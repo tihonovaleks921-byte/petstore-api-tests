@@ -2,67 +2,79 @@ import allure
 import pytest
 
 from data.factories import build_pet
-from models import ApiResponse, Pet, PetStatus
-from utils.assertions import assert_status, parse_as
+from models import Pet, PetStatus
+from utils.assertions import check_fields, check_message, check_model, check_models_equal, check_status
 
 pytestmark = [pytest.mark.pet, allure.feature("Pet")]
 
 
 @allure.story("Create")
+@allure.title("Создание питомца возвращает созданного питомца")
+@allure.severity(allure.severity_level.CRITICAL)
 @pytest.mark.smoke
 def test_create_pet_returns_created_pet(pet_api, cleanup):
-    pet = build_pet()
-    cleanup.append(lambda: pet_api.delete(pet.id))
+    with allure.step("Подготовить питомца"):
+        pet = build_pet()
+        cleanup.append(lambda: pet_api.delete(pet.id))
 
     response = pet_api.create(pet)
 
-    assert_status(response, 200)
-    assert parse_as(response, Pet) == pet
+    check_status(response, 200)
+    check_models_equal(check_model(response, Pet), pet)
 
 
 @allure.story("Create")
+@allure.title("Создание питомца только с обязательными полями")
+@allure.severity(allure.severity_level.NORMAL)
 @pytest.mark.regression
 def test_create_pet_with_required_fields_only(pet_api, cleanup):
-    pet = Pet(id=build_pet().id, name="minimal-pet", photoUrls=[])
-    cleanup.append(lambda: pet_api.delete(pet.id))
+    with allure.step("Подготовить питомца без необязательных полей"):
+        pet = Pet(id=build_pet().id, name="minimal-pet", photoUrls=[])
+        cleanup.append(lambda: pet_api.delete(pet.id))
 
     response = pet_api.create(pet)
 
-    assert_status(response, 200)
-    body = parse_as(response, Pet)
-    assert (body.id, body.name, body.photo_urls) == (pet.id, pet.name, [])
+    check_status(response, 200)
+    check_fields(check_model(response, Pet), id=pet.id, name=pet.name, photo_urls=[])
 
 
 @allure.story("Read")
+@allure.title("Получение питомца по id")
+@allure.severity(allure.severity_level.CRITICAL)
 @pytest.mark.smoke
 def test_get_pet_by_id(pet_api, created_pet, wait):
     response = wait(lambda: pet_api.get(created_pet.id), 200)
 
-    assert_status(response, 200)
-    assert parse_as(response, Pet) == created_pet
+    check_status(response, 200)
+    check_models_equal(check_model(response, Pet), created_pet)
 
 
 @allure.story("Update")
+@allure.title("Обновление имени и статуса питомца: {param_id}")
+@allure.severity(allure.severity_level.NORMAL)
 @pytest.mark.regression
-@pytest.mark.parametrize("new_status", [PetStatus.PENDING, PetStatus.SOLD])
+@pytest.mark.parametrize("new_status", [PetStatus.PENDING, PetStatus.SOLD], ids=lambda s: s.value)
 def test_update_pet_name_and_status(pet_api, created_pet, wait_for, new_status):
-    updated = created_pet.model_copy(update={"name": f"{created_pet.name}-upd", "status": new_status})
+    with allure.step(f"Подготовить изменения: имя с суффиксом -upd, статус {new_status.value}"):
+        updated = created_pet.model_copy(update={"name": f"{created_pet.name}-upd", "status": new_status})
 
     response = pet_api.update(updated)
 
-    assert_status(response, 200)
-    assert parse_as(response, Pet) == updated
+    check_status(response, 200)
+    check_models_equal(check_model(response, Pet), updated)
 
-    # Retry until the update itself is visible, not just until the pet exists.
-    read_back = wait_for(
-        lambda: pet_api.get(created_pet.id),
-        lambda r: r.status_code == 200 and r.json().get("status") == new_status.value,
-    )
-    assert_status(read_back, 200)
-    assert parse_as(read_back, Pet) == updated
+    with allure.step("Дождаться, пока изменения станут видны при чтении"):
+        read_back = wait_for(
+            lambda: pet_api.get(created_pet.id),
+            lambda r: r.status_code == 200 and r.json().get("status") == new_status.value,
+        )
+    check_status(read_back, 200)
+    check_models_equal(check_model(read_back, Pet), updated)
 
 
 @allure.story("Update")
+@allure.title("Обновление питомца через form-data")
+@allure.severity(allure.severity_level.NORMAL)
 @pytest.mark.regression
 def test_update_pet_with_form_data(pet_api, created_pet, wait, wait_for):
     response = wait(
@@ -70,22 +82,28 @@ def test_update_pet_with_form_data(pet_api, created_pet, wait, wait_for):
         200,
     )
 
-    assert_status(response, 200)
-    assert parse_as(response, ApiResponse).message == str(created_pet.id)
+    check_status(response, 200)
+    check_message(response, str(created_pet.id))
 
-    read_back = wait_for(
-        lambda: pet_api.get(created_pet.id),
-        lambda r: r.status_code == 200 and r.json().get("name") == "form-name",
-    )
-    pet = parse_as(read_back, Pet)
-    assert (pet.name, pet.status) == ("form-name", PetStatus.SOLD)
+    with allure.step("Дождаться, пока новое имя станет видно при чтении"):
+        read_back = wait_for(
+            lambda: pet_api.get(created_pet.id),
+            lambda r: r.status_code == 200 and r.json().get("name") == "form-name",
+        )
+    check_status(read_back, 200)
+    check_fields(check_model(read_back, Pet), name="form-name", status=PetStatus.SOLD)
 
 
 @allure.story("Delete")
+@allure.title("Удаление питомца")
+@allure.severity(allure.severity_level.CRITICAL)
 @pytest.mark.smoke
 def test_delete_pet(pet_api, created_pet, wait):
     response = wait(lambda: pet_api.delete(created_pet.id), 200)
 
-    assert_status(response, 200)
-    assert parse_as(response, ApiResponse).message == str(created_pet.id)
-    assert_status(wait(lambda: pet_api.get(created_pet.id), 404), 404)
+    check_status(response, 200)
+    check_message(response, str(created_pet.id))
+
+    with allure.step("Убедиться, что питомец больше не находится"):
+        read_back = wait(lambda: pet_api.get(created_pet.id), 404)
+    check_status(read_back, 404)

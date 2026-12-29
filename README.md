@@ -9,6 +9,7 @@
 - **Модели ответов на pydantic v2**: каждый ответ проверяется на соответствие контракту (типы, обязательные поля, enum статусов).
 - **Фабрики тестовых данных** на Faker: уникальные ID, чтобы не пересекаться с чужими данными на общем сервере и при параллельном запуске.
 - **Подготовка окружения фикстурами**: настройки, клиенты, проверка доступности API и данные для Allure готовят pytest-фикстуры, без глобального состояния.
+- **Проверки вынесены в общие функции**: в тестах нет голых `assert`, каждая проверка видна шагом в Allure.
 - **Фикстуры с автоочисткой**: созданные питомцы, заказы и пользователи удаляются после теста, даже если он упал.
 - **Ожидание согласованности данных** (`utils/waiters.py`): объяснение ниже, в разделе про нестабильность.
 - **Окружения**: конфиг на каждое окружение в `config/envs/`, выбор через `--env` или переменную `ENV`.
@@ -33,7 +34,7 @@ petstore-api-tests/
 ├── data/factories.py       # build_pet, build_order, build_user
 ├── models/                 # pydantic-модели: Pet, Order, User, ApiResponse
 ├── utils/
-│   ├── assertions.py       # assert_status, parse_as (валидация по модели)
+│   ├── assertions.py       # все проверки: check_status, check_model, check_models_equal и др.
 │   └── waiters.py          # wait_until, wait_for_status
 ├── tests/
 │   ├── conftest.py         # все фикстуры: окружение, клиенты, данные, очистка
@@ -122,13 +123,33 @@ pytest --env local
 | `http` | session | HTTP-клиент с адресом, таймаутом и `api_key` окружения, закрывается в конце |
 | `pet_api`, `store_api`, `user_api` | session | клиенты эндпоинтов |
 | `wait`, `wait_for` | session | ожидание с таймаутом `CONSISTENCY_TIMEOUT` окружения |
-| `allure_labels` | function, autouse | тег окружения и severity по маркерам (smoke critical, negative minor) |
+| `allure_env_tag` | function, autouse | тег окружения `env:<имя>` у каждого теста |
 | `cleanup` | function | удаляет то, что тест создал сам |
 | `created_pet`, `created_order`, `created_user` | function | создают объект перед тестом и удаляют после |
 
 Тесту не нужно знать окружение: он просит, например, `pet_api` и `created_pet`, а pytest сам соберёт цепочку `env_name` → `settings` → `http` → `pet_api`. Если тесту нужны сами настройки, достаточно запросить фикстуру `settings`.
 
 При запуске с `-n 4` session-фикстуры выполняются один раз в каждом процессе pytest-xdist.
+
+## Проверки
+
+В тестах нет голых `assert`: все проверки собраны в `utils/assertions.py` и переиспользуются во всех файлах. Каждая проверка в Allure-отчёте показана отдельным шагом с понятным названием, а при падении сообщение говорит, что ожидалось, что пришло и для какого запроса.
+
+| Группа | Функции |
+|---|---|
+| Ответ | `check_status`, `check_status_in` (с причиной, когда сервер расходится со спецификацией), `check_client_error`, `check_headers` |
+| Тело | `check_model` (схема pydantic, возвращает модель), `check_json_list`, `check_json_object`, `check_message`, `check_message_starts_with` |
+| Значения | `check_equal`, `check_models_equal` (в сообщении только отличающиеся поля, обе модели прикладываются в отчёт), `check_fields`, `check_timezone_aware` |
+| Коллекции | `check_not_empty`, `check_contains_id`, `check_all_have_field`, `check_mapping_types` |
+
+Типичный тест выглядит так:
+
+```python
+response = pet_api.create(pet)
+
+check_status(response, 200)
+check_models_equal(check_model(response, Pet), pet)
+```
 
 ## Allure-отчёт
 
@@ -141,9 +162,9 @@ allure serve allure-results
 Что есть в отчёте:
 
 - **Шаги**: каждый HTTP-запрос отдельным шагом, с вложениями: curl-команда для повтора, тело запроса, статус и заголовки ответа, тело ответа (JSON подсвечивается).
-- **Названия** тестов в читаемом виде, они строятся из имени функции: `test_create_pet_returns_created_pet` превращается в «Create pet returns created pet». Своё название можно задать через `@allure.title`.
+- **Аннотации в каждом тестовом файле**: `allure.feature` на модуль, у каждого теста `@allure.story`, `@allure.title` на русском (параметры подставляются в название) и `@allure.severity`. Подготовка данных и ожидания обёрнуты в `allure.step`. Если тест без `@allure.title`, название строится из имени функции.
 - **Группировка** по feature (Pet, Store, User) и story, теги из маркеров pytest и тег окружения `env:demo` или `env:local`.
-- **Severity**: smoke-тесты critical, негативные minor, остальные normal.
+- **Проверки** каждым отдельным шагом, см. раздел «Проверки».
 - **Environment**: окружение, адрес API, версии Python и pytest, коммит, где запускалось.
 - **Categories** (`allure/categories.json`): падения разложены на 5xx от сервера, несоответствие схеме, неожиданный код ответа, сетевые ошибки и прочее.
 - **История и тренды** между запусками в CI.
@@ -173,4 +194,5 @@ Workflow `.github/workflows/api-tests.yml` запускается на push в `
 1. Нужен новый эндпоинт: добавьте метод в клиент в `api/` и, если надо, модель в `models/`.
 2. Данные берите из `data/factories.py`, переопределяя нужные поля: `build_pet(status=PetStatus.SOLD)`.
 3. Всё, что создаёте на сервере, удаляйте через фикстуру `cleanup` или готовые `created_pet`, `created_order`, `created_user`.
-4. Проверяйте статус через `assert_status`, тело через `parse_as(response, Model)`.
+4. Проверяйте только функциями из `utils/assertions.py`, без голых `assert`. Нужной проверки нет: добавьте функцию туда, со своим `allure.step` и понятным сообщением.
+5. Добавьте `@allure.story`, `@allure.title` и `@allure.severity`: smoke обычно critical, негативные minor.
