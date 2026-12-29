@@ -31,12 +31,12 @@ def build_pet(**overrides) -> Pet:
 
 
 def build_order(pet_id: int | None = None, **overrides) -> Order:
-    ship_date = datetime.now(timezone.utc) + timedelta(days=fake.pyint(1, 10))
+    ship_date = (datetime.now(timezone.utc) + timedelta(days=fake.pyint(1, 10))).replace(microsecond=0)
     data = {
         "id": unique_id(),
         "petId": pet_id if pet_id is not None else unique_id(),
         "quantity": fake.pyint(1, 5),
-        "shipDate": ship_date.strftime("%Y-%m-%dT%H:%M:%S.000+0000"),
+        "shipDate": ship_date,
         "status": OrderStatus.PLACED,
         "complete": False,
     }

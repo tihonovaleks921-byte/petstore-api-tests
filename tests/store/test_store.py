@@ -1,5 +1,3 @@
-import re
-
 import allure
 import pytest
 
@@ -8,9 +6,6 @@ from models import ApiResponse, Order, OrderStatus
 from utils.assertions import assert_status, parse_as
 
 pytestmark = [pytest.mark.store, allure.feature("Store")]
-
-SHIP_DATE_FORMAT = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}[+-]\d{4}$")
-
 
 @allure.story("Inventory")
 @pytest.mark.smoke
@@ -34,8 +29,8 @@ def test_place_order(store_api, created_pet, cleanup, status):
 
     assert_status(response, 200)
     body = parse_as(response, Order)
-    assert body.model_dump(exclude={"ship_date"}) == order.model_dump(exclude={"ship_date"})
-    assert SHIP_DATE_FORMAT.match(body.ship_date or ""), f"Unexpected shipDate: {body.ship_date}"
+    assert body.ship_date is not None and body.ship_date.tzinfo is not None, body.ship_date
+    assert body == order
 
 
 @allure.story("Get order")

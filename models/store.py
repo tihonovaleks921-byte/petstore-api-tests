@@ -1,3 +1,4 @@
+from datetime import datetime
 from enum import Enum
 
 from pydantic import Field, field_validator
@@ -15,9 +16,9 @@ class Order(ApiModel):
     id: int
     pet_id: int = Field(alias="petId")
     quantity: int
-    # Kept as a string: the demo server answers with "+0000" offsets,
-    # which is checked by format below instead of being re-serialized.
-    ship_date: str | None = Field(default=None, alias="shipDate")
+    # Parsed into a timezone-aware datetime, so "Z", "+00:00" and other
+    # equivalent spellings of the same moment compare equal.
+    ship_date: datetime | None = Field(default=None, alias="shipDate")
     status: OrderStatus | None = None
     complete: bool = False
 
