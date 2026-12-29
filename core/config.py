@@ -1,5 +1,8 @@
 """Environment-aware settings.
 
+Pure functions only: nothing is loaded at import time. pytest fixtures in
+tests/conftest.py call them (see `env_name` and `settings`).
+
 The environment is chosen by `pytest --env <name>`, else by the ENV variable,
 else it is `demo`. Values are taken, highest priority first, from:
   1. process environment variables (CI secrets, one-off overrides);
@@ -39,8 +42,12 @@ def available_envs() -> list[str]:
     return sorted(p.stem for p in ENVS_DIR.glob("*.env") if not p.stem.startswith("_"))
 
 
-def load_settings(env: str | None = None) -> Settings:
-    name = env or os.getenv("ENV") or DEFAULT_ENV
+def resolve_env_name(cli_value: str | None = None) -> str:
+    """--env option first, then the ENV variable, then the default."""
+    return cli_value or os.getenv("ENV") or DEFAULT_ENV
+
+
+def load_settings(name: str) -> Settings:
     env_file = ENVS_DIR / f"{name}.env"
     if not env_file.is_file():
         raise ValueError(
