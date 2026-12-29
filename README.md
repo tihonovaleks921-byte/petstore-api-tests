@@ -168,16 +168,23 @@ def test_create_pet(pet_api, cleanup):
 
 ## Проверки
 
-В тестах нет голых `assert`: все проверки собраны в `utils/assertions.py` и переиспользуются во всех файлах. Каждая проверка в Allure-отчёте показана отдельным шагом, например `Status code == 200`, а при падении сообщение говорит, что ожидалось и что пришло. Запрос и ответ приложены к тому же тесту.
+В тестах нет голых `assert`: все проверки собраны в `utils/assertions.py` и переиспользуются во всех файлах.
 
-Любое равенство проверяется одной функцией `assert_equal(actual, expected, what)`:
+У каждой функции есть обязательный именованный аргумент `message`: краткое описание того, что проверяем. Без него вызов падает с `TypeError`, так что забыть его нельзя. `message` используется дважды:
+
+- **как название шага в Allure**, например `Check status code (expected 200)`;
+- **как начало текста ошибки**, например `Check status code: expected 200, got 404`.
+
+Запрос и ответ приложены к тому же тесту.
+
+Любое равенство проверяется одной функцией `assert_equal`:
 
 ```python
 response = pet_api.create(pet)
 
-assert_equal(response.status_code, 200, "Status code")
-assert_equal(assert_model(response, ApiResponse).message, "Pet not found", "Message")
-assert_equal(assert_model(response, Pet), pet)   # модели сравниваются по полям
+assert_equal(response.status_code, 200, message="Check status code")
+actual_pet = assert_model(response, Pet, message="Check response matches Pet schema")
+assert_equal(actual_pet, pet, message="Check pet matches expected")   # модели сравниваются по полям
 ```
 
 Для двух pydantic-моделей `assert_equal` пишет в сообщении только отличающиеся поля и прикладывает обе модели в отчёт.
@@ -186,15 +193,17 @@ assert_equal(assert_model(response, Pet), pet)   # модели сравнива
 
 | Функция | Пример |
 |---|---|
-| `assert_in` | `assert_in(response.status_code, range(400, 500), "Status code")`; параметр `reason` объясняет, почему проверка нестрогая |
-| `assert_contains` | `assert_contains(response.headers, "X-Rate-Limit", "Response headers")` |
-| `assert_starts_with` | `assert_starts_with(message, "logged in user session:", "Message")` |
-| `assert_all_in` | `assert_all_in(statuses, {"sold"}, "Statuses of found pets")` |
-| `assert_not_empty` | `assert_not_empty(inventory, "Inventory")` |
-| `assert_model` | проверяет тело по pydantic-схеме и возвращает модель |
-| `assert_json` | `assert_json(response, list)`: тело это JSON-массив, возвращает его |
-| `assert_mapping_types` | ключи и значения словаря нужных типов |
-| `assert_timezone_aware` | дата-время с часовым поясом |
+| `assert_in` | `assert_in(response.status_code, range(400, 500), message="Check status code is a client error")`; параметр `reason` объясняет, почему проверка нестрогая |
+| `assert_contains` | `assert_contains(response.headers, "X-Rate-Limit", message="Check rate limit header")` |
+| `assert_starts_with` | `assert_starts_with(api_response.message, "logged in user session:", message="Check response message")` |
+| `assert_all_in` | `assert_all_in(statuses, {"sold"}, message="Check statuses of found pets")` |
+| `assert_not_empty` | `assert_not_empty(inventory, message="Check inventory is not empty")` |
+| `assert_model` | `assert_model(response, Pet, message="Check response matches Pet schema")`: проверяет тело по схеме и возвращает модель |
+| `assert_json` | `assert_json(response, list, message="Check response is a JSON array")`: возвращает тело |
+| `assert_mapping_types` | `assert_mapping_types(inventory, str, int, message="Check inventory counts", min_value=0)` |
+| `assert_timezone_aware` | `assert_timezone_aware(order.ship_date, message="Check shipDate has a time zone")` |
+
+Сообщения пишутся в одном стиле: начинаются с `Check` и называют то, что проверяется.
 
 ## Allure-отчёт
 
@@ -239,5 +248,5 @@ Workflow `.github/workflows/api-tests.yml` запускается на push в `
 1. Нужен новый эндпоинт: добавьте метод в клиент в `api/` и, если надо, модель в `models/`.
 2. Данные берите из `data/factories.py`, переопределяя нужные поля: `build_pet(status=PetStatus.SOLD)`.
 3. Всё, что создаёте на сервере, удаляйте через фикстуру `cleanup` или готовые `created_pet`, `created_order`, `created_user`.
-4. Проверяйте только функциями из `utils/assertions.py`, без голых `assert`. Нужной проверки нет: добавьте функцию туда, со своим `allure.step` и понятным сообщением.
+4. Проверяйте только функциями из `utils/assertions.py`, без голых `assert`, и в каждую передавайте `message="Check ..."`. Нужной проверки нет: добавьте функцию туда, с обязательным `message` и шагом `allure.step(message)`.
 5. Поставьте один маркер типа из `tests/markers.py` (`@SMOKE`, `@REGRESSION` или `@NEGATIVE`) и добавьте `@allure.story` и `@allure.title`.

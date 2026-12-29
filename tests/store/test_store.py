@@ -23,10 +23,10 @@ pytestmark = module_marks(STORE)
 def test_inventory_is_map_of_status_to_count(store_api):
     response = store_api.inventory()
 
-    assert_equal(response.status_code, 200, "Status code")
-    inventory = assert_json(response, dict)
-    assert_not_empty(inventory, "inventory")
-    assert_mapping_types(inventory, str, int, "inventory", min_value=0)
+    assert_equal(response.status_code, 200, message="Check status code")
+    inventory = assert_json(response, dict, message="Check response is a JSON object")
+    assert_not_empty(inventory, message="Check inventory is not empty")
+    assert_mapping_types(inventory, str, int, message="Check inventory counts", min_value=0)
 
 
 @allure.story("Place order")
@@ -40,10 +40,10 @@ def test_place_order(store_api, created_pet, cleanup, status):
 
     response = store_api.place_order(order)
 
-    assert_equal(response.status_code, 200, "Status code")
-    body = assert_model(response, Order)
-    assert_timezone_aware(body.ship_date, "shipDate")
-    assert_equal(body, order)
+    assert_equal(response.status_code, 200, message="Check status code")
+    body = assert_model(response, Order, message="Check response matches Order schema")
+    assert_timezone_aware(body.ship_date, message="Check shipDate has a time zone")
+    assert_equal(body, order, message="Check order matches the request")
 
 
 @allure.story("Get order")
@@ -52,12 +52,12 @@ def test_place_order(store_api, created_pet, cleanup, status):
 def test_get_order_by_id(store_api, created_order, wait):
     response = wait(lambda: store_api.get_order(created_order.id), 200)
 
-    assert_equal(response.status_code, 200, "Status code")
-    order = assert_model(response, Order)
-    assert_equal(order.id, created_order.id, "Order id")
-    assert_equal(order.pet_id, created_order.pet_id, "Order petId")
-    assert_equal(order.quantity, created_order.quantity, "Order quantity")
-    assert_equal(order.status, created_order.status, "Order status")
+    assert_equal(response.status_code, 200, message="Check status code")
+    order = assert_model(response, Order, message="Check response matches Order schema")
+    assert_equal(order.id, created_order.id, message="Check order id")
+    assert_equal(order.pet_id, created_order.pet_id, message="Check order petId")
+    assert_equal(order.quantity, created_order.quantity, message="Check order quantity")
+    assert_equal(order.status, created_order.status, message="Check order status")
 
 
 @allure.story("Delete order")
@@ -66,12 +66,13 @@ def test_get_order_by_id(store_api, created_order, wait):
 def test_delete_order(store_api, created_order, wait):
     response = wait(lambda: store_api.delete_order(created_order.id), 200)
 
-    assert_equal(response.status_code, 200, "Status code")
-    assert_equal(assert_model(response, ApiResponse).message, str(created_order.id), "Message")
+    assert_equal(response.status_code, 200, message="Check status code")
+    api_response = assert_model(response, ApiResponse, message="Check response matches ApiResponse schema")
+    assert_equal(api_response.message, str(created_order.id), message="Check response message")
 
     with allure.step("Убедиться, что заказ больше не находится"):
         read_back = wait(lambda: store_api.get_order(created_order.id), 404)
-    assert_equal(read_back.status_code, 404, "Status code")
+    assert_equal(read_back.status_code, 404, message="Check status code")
 
 
 @allure.story("Negative")
@@ -83,8 +84,9 @@ def test_get_nonexistent_order_returns_404(store_api):
 
     response = store_api.get_order(order_id)
 
-    assert_equal(response.status_code, 404, "Status code")
-    assert_equal(assert_model(response, ApiResponse).message, "Order not found", "Message")
+    assert_equal(response.status_code, 404, message="Check status code")
+    api_response = assert_model(response, ApiResponse, message="Check response matches ApiResponse schema")
+    assert_equal(api_response.message, "Order not found", message="Check response message")
 
 
 @allure.story("Negative")
@@ -96,7 +98,7 @@ def test_delete_nonexistent_order_returns_404(store_api):
 
     response = store_api.delete_order(order_id)
 
-    assert_equal(response.status_code, 404, "Status code")
+    assert_equal(response.status_code, 404, message="Check status code")
 
 
 @allure.story("Negative")
@@ -105,4 +107,8 @@ def test_delete_nonexistent_order_returns_404(store_api):
 def test_get_order_with_non_numeric_id_is_rejected(store_api):
     response = store_api.get_order("abc")
 
-    assert_in(response.status_code, (400, 404), "Status code", reason="spec says 400, the demo server answers 404")
+    assert_in(
+        response.status_code, (400, 404),
+        message="Check status code for invalid order id",
+        reason="spec says 400, the demo server answers 404",
+    )

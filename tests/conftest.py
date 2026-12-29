@@ -164,7 +164,7 @@ def cleanup() -> Iterator[list]:
 def created_pet(pet_api, wait) -> Iterator[Pet]:
     """A pet that exists on the server; removed after the test."""
     pet = build_pet()
-    assert_equal(pet_api.create(pet).status_code, 200, "Status code")
+    assert_equal(pet_api.create(pet).status_code, 200, message="Check status code")
     wait(lambda: pet_api.get(pet.id), 200)
     yield pet
     _cleanup("pet", pet.id, lambda: pet_api.delete(pet.id))
@@ -173,7 +173,7 @@ def created_pet(pet_api, wait) -> Iterator[Pet]:
 @pytest.fixture
 def created_order(store_api, created_pet, wait) -> Iterator[Order]:
     order = build_order(pet_id=created_pet.id)
-    assert_equal(store_api.place_order(order).status_code, 200, "Status code")
+    assert_equal(store_api.place_order(order).status_code, 200, message="Check status code")
     wait(lambda: store_api.get_order(order.id), 200)
     yield order
     _cleanup("order", order.id, lambda: store_api.delete_order(order.id))
@@ -182,7 +182,7 @@ def created_order(store_api, created_pet, wait) -> Iterator[Order]:
 @pytest.fixture
 def created_user(user_api, wait) -> Iterator[User]:
     user = build_user()
-    assert_equal(user_api.create(user).status_code, 200, "Status code")
+    assert_equal(user_api.create(user).status_code, 200, message="Check status code")
     wait(lambda: user_api.get(user.username), 200)
     yield user
     _cleanup("user", user.username, lambda: user_api.delete(user.username))
