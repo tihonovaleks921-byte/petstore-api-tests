@@ -3,6 +3,7 @@ import pytest
 
 from data.factories import build_order, unique_id
 from models import ApiResponse, Order, OrderStatus
+from tests.markers import NEGATIVE, REGRESSION, SMOKE, STORE, module_marks
 from utils.assertions import (
     assert_equal,
     assert_in,
@@ -13,13 +14,12 @@ from utils.assertions import (
     assert_timezone_aware,
 )
 
-pytestmark = [pytest.mark.store, allure.feature("Store")]
+pytestmark = module_marks(STORE)
 
 
 @allure.story("Inventory")
 @allure.title("Инвентарь: словарь статус -> количество")
-@allure.severity(allure.severity_level.CRITICAL)
-@pytest.mark.smoke
+@SMOKE
 def test_inventory_is_map_of_status_to_count(store_api):
     response = store_api.inventory()
 
@@ -31,8 +31,7 @@ def test_inventory_is_map_of_status_to_count(store_api):
 
 @allure.story("Place order")
 @allure.title("Оформление заказа со статусом {param_id}")
-@allure.severity(allure.severity_level.CRITICAL)
-@pytest.mark.smoke
+@SMOKE
 @pytest.mark.parametrize("status", list(OrderStatus), ids=lambda s: s.value)
 def test_place_order(store_api, created_pet, cleanup, status):
     with allure.step(f"Подготовить заказ на питомца {created_pet.id} со статусом {status.value}"):
@@ -49,8 +48,7 @@ def test_place_order(store_api, created_pet, cleanup, status):
 
 @allure.story("Get order")
 @allure.title("Получение заказа по id")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 def test_get_order_by_id(store_api, created_order, wait):
     response = wait(lambda: store_api.get_order(created_order.id), 200)
 
@@ -64,8 +62,7 @@ def test_get_order_by_id(store_api, created_order, wait):
 
 @allure.story("Delete order")
 @allure.title("Удаление заказа")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 def test_delete_order(store_api, created_order, wait):
     response = wait(lambda: store_api.delete_order(created_order.id), 200)
 
@@ -79,8 +76,7 @@ def test_delete_order(store_api, created_order, wait):
 
 @allure.story("Negative")
 @allure.title("Запрос несуществующего заказа возвращает 404")
-@allure.severity(allure.severity_level.MINOR)
-@pytest.mark.negative
+@NEGATIVE
 def test_get_nonexistent_order_returns_404(store_api):
     with allure.step("Взять id, которого нет на сервере"):
         order_id = unique_id()
@@ -93,8 +89,7 @@ def test_get_nonexistent_order_returns_404(store_api):
 
 @allure.story("Negative")
 @allure.title("Удаление несуществующего заказа возвращает 404")
-@allure.severity(allure.severity_level.MINOR)
-@pytest.mark.negative
+@NEGATIVE
 def test_delete_nonexistent_order_returns_404(store_api):
     with allure.step("Взять id, которого нет на сервере"):
         order_id = unique_id()
@@ -106,8 +101,7 @@ def test_delete_nonexistent_order_returns_404(store_api):
 
 @allure.story("Negative")
 @allure.title("Нечисловой id заказа отклоняется")
-@allure.severity(allure.severity_level.MINOR)
-@pytest.mark.negative
+@NEGATIVE
 def test_get_order_with_non_numeric_id_is_rejected(store_api):
     response = store_api.get_order("abc")
 

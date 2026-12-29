@@ -3,14 +3,14 @@ import pytest
 
 from data.factories import build_pet
 from models import PetStatus
+from tests.markers import PET, REGRESSION, SMOKE, module_marks
 from utils.assertions import assert_all_in, assert_contains, assert_equal, assert_json
 
-pytestmark = [pytest.mark.pet, allure.feature("Pet"), allure.story("Find by status")]
+pytestmark = module_marks(PET, story="Find by status")
 
 
 @allure.title("Поиск по статусу возвращает только этот статус: {param_id}")
-@allure.severity(allure.severity_level.CRITICAL)
-@pytest.mark.smoke
+@SMOKE
 @pytest.mark.parametrize("status", list(PetStatus), ids=lambda s: s.value)
 def test_find_by_status_returns_only_requested_status(pet_api, status):
     response = pet_api.find_by_status(status)
@@ -23,8 +23,7 @@ def test_find_by_status_returns_only_requested_status(pet_api, status):
 
 
 @allure.title("Созданный питомец находится по своему статусу")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 def test_created_pet_is_found_by_its_status(pet_api, wait_for, cleanup):
     with allure.step("Создать питомца со статусом pending"):
         pet = build_pet(status=PetStatus.PENDING)
@@ -43,8 +42,7 @@ def test_created_pet_is_found_by_its_status(pet_api, wait_for, cleanup):
 
 
 @allure.title("Поиск сразу по нескольким статусам")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 def test_find_by_several_statuses(pet_api):
     response = pet_api.find_by_status(PetStatus.PENDING, PetStatus.SOLD)
 

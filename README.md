@@ -15,7 +15,7 @@
 - **Окружения**: конфиг на каждое окружение в `config/envs/`, выбор через `--env` или переменную `ENV`.
 - **Allure-отчёты**: шаги по каждому запросу, curl-команда, тела запроса и ответа, окружение, категории падений, история запусков. CI публикует отчёт на GitHub Pages.
 - **Логирование** каждого запроса и ответа в `logs/tests.log`.
-- **Маркеры**: `smoke`, `regression`, `negative`, `pet`, `store`, `user`.
+- **Маркеры в одном файле** `tests/markers.py`: `smoke`, `regression`, `negative`, `pet`, `store`, `user` с описаниями и Allure-метками, в тестах нет прямых `pytest.mark`.
 - **Параметризация**: статусы питомцев и заказов, невалидные ID, битые тела запросов, оба способа массового создания пользователей.
 - **GitHub Actions**: запуск на push, pull request, по расписанию и вручную с выбором маркера.
 
@@ -38,6 +38,7 @@ petstore-api-tests/
 │   └── waiters.py          # wait_until, wait_for_status
 ├── tests/
 │   ├── conftest.py         # все фикстуры: окружение, клиенты, данные, очистка
+│   ├── markers.py          # описание маркеров: SMOKE, REGRESSION, NEGATIVE, PET, STORE, USER
 │   ├── pet/                # CRUD, поиск по статусу, негативные
 │   ├── store/              # инвентарь, заказы, негативные
 │   └── user/               # CRUD, массовое создание, логин/логаут, негативные
@@ -131,6 +132,40 @@ pytest --env local
 
 При запуске с `-n 4` session-фикстуры выполняются один раз в каждом процессе pytest-xdist.
 
+## Маркеры
+
+Все маркеры описаны в одном файле `tests/markers.py`. В тестах нет прямых `pytest.mark.smoke`, `allure.feature` или `allure.severity`: тест только импортирует маркер по имени. Каждый маркер сразу ставит pytest-маркер для `-m` и нужные Allure-метки.
+
+| Маркер | Что значит | Что добавляет в Allure |
+|---|---|---|
+| `SMOKE` | критичный путь, падение блокирует релиз | severity critical |
+| `REGRESSION` | полное покрытие эндпоинта сверх критичного пути | severity normal |
+| `NEGATIVE` | невалидный ввод и обработка ошибок: 4xx, несуществующие объекты, битые тела | severity minor |
+| `PET` | эндпоинты `/pet` | feature Pet |
+| `STORE` | эндпоинты `/store` | feature Store |
+| `USER` | эндпоинты `/user` | feature User |
+
+У каждого теста ровно один маркер типа (`SMOKE`, `REGRESSION` или `NEGATIVE`), а маркер области (`PET`, `STORE`, `USER`) ставится на весь модуль:
+
+```python
+from tests.markers import PET, SMOKE, module_marks
+
+pytestmark = module_marks(PET)
+
+
+@SMOKE
+@allure.story("Create")
+@allure.title("Создание питомца")
+def test_create_pet(pet_api, cleanup):
+    ...
+```
+
+`module_marks(PET, NEGATIVE, story="Negative")` ставит несколько маркеров и Allure story на модуль.
+
+Маркеры регистрируются в pytest из этого же файла (корневой `conftest.py`), поэтому имена и описания хранятся в одном месте. Список с описаниями показывает `pytest --markers`, а из-за `--strict-markers` неописанный маркер сразу даёт ошибку. Чтобы добавить маркер, опишите его в `tests/markers.py` и добавьте в `MARKERS`.
+
+Запуск по маркерам не изменился: `pytest -m smoke`, `pytest -m "pet and negative"`.
+
 ## Проверки
 
 В тестах нет голых `assert`: все проверки собраны в `utils/assertions.py` и переиспользуются во всех файлах. Каждая проверка в Allure-отчёте показана отдельным шагом, например `Status code == 200`, а при падении сообщение говорит, что ожидалось и что пришло. Запрос и ответ приложены к тому же тесту.
@@ -172,7 +207,7 @@ allure serve allure-results
 Что есть в отчёте:
 
 - **Шаги**: каждый HTTP-запрос отдельным шагом, с вложениями: curl-команда для повтора, тело запроса, статус и заголовки ответа, тело ответа (JSON подсвечивается).
-- **Аннотации в каждом тестовом файле**: `allure.feature` на модуль, у каждого теста `@allure.story`, `@allure.title` на русском (параметры подставляются в название) и `@allure.severity`. Подготовка данных и ожидания обёрнуты в `allure.step`. Если тест без `@allure.title`, название строится из имени функции.
+- **Аннотации в каждом тестовом файле**: у каждого теста `@allure.story` и `@allure.title` на русском (параметры подставляются в название), feature и severity приходят из маркеров (см. раздел «Маркеры»). Подготовка данных и ожидания обёрнуты в `allure.step`. Если тест без `@allure.title`, название строится из имени функции.
 - **Группировка** по feature (Pet, Store, User) и story, теги из маркеров pytest и тег окружения `env:demo` или `env:local`.
 - **Проверки** каждым отдельным шагом, см. раздел «Проверки».
 - **Environment**: окружение, адрес API, версии Python и pytest, коммит, где запускалось.
@@ -205,4 +240,4 @@ Workflow `.github/workflows/api-tests.yml` запускается на push в `
 2. Данные берите из `data/factories.py`, переопределяя нужные поля: `build_pet(status=PetStatus.SOLD)`.
 3. Всё, что создаёте на сервере, удаляйте через фикстуру `cleanup` или готовые `created_pet`, `created_order`, `created_user`.
 4. Проверяйте только функциями из `utils/assertions.py`, без голых `assert`. Нужной проверки нет: добавьте функцию туда, со своим `allure.step` и понятным сообщением.
-5. Добавьте `@allure.story`, `@allure.title` и `@allure.severity`: smoke обычно critical, негативные minor.
+5. Поставьте один маркер типа из `tests/markers.py` (`@SMOKE`, `@REGRESSION` или `@NEGATIVE`) и добавьте `@allure.story` и `@allure.title`.

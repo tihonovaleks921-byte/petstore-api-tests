@@ -1,8 +1,9 @@
-"""Project-level pytest hooks. They only declare the --env option and shape the
-report; everything that prepares the environment (settings, clients, Allure
+"""Project-level pytest hooks. They only declare the --env option, register the
+markers from tests/markers.py and shape the report; everything that prepares the environment (settings, clients, Allure
 environment info, data) is a fixture in tests/conftest.py."""
 
 from core.config import DEFAULT_ENV, available_envs, resolve_env_name
+from tests.markers import MARKERS
 
 
 def pytest_addoption(parser):
@@ -13,6 +14,12 @@ def pytest_addoption(parser):
         choices=available_envs(),
         help=f"environment from config/envs/; default: ENV variable or {DEFAULT_ENV!r}",
     )
+
+def pytest_configure(config):
+    """Register markers from tests/markers.py: one source for names and descriptions."""
+    for marker in MARKERS:
+        config.addinivalue_line("markers", f"{marker.name}: {marker.description}")
+
 
 def pytest_report_header(config):
     return f"Environment: {resolve_env_name(config.getoption('--env'))}"

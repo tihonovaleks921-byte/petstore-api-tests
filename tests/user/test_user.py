@@ -3,15 +3,15 @@ import pytest
 
 from data.factories import build_user
 from models import ApiResponse, User
+from tests.markers import NEGATIVE, REGRESSION, SMOKE, USER, module_marks
 from utils.assertions import assert_contains, assert_equal, assert_model, assert_starts_with
 
-pytestmark = [pytest.mark.user, allure.feature("User")]
+pytestmark = module_marks(USER)
 
 
 @allure.story("Create")
 @allure.title("Создание пользователя")
-@allure.severity(allure.severity_level.CRITICAL)
-@pytest.mark.smoke
+@SMOKE
 def test_create_user(user_api, cleanup):
     with allure.step("Подготовить пользователя"):
         user = build_user()
@@ -25,8 +25,7 @@ def test_create_user(user_api, cleanup):
 
 @allure.story("Create")
 @allure.title("Массовое создание пользователей: {method}")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 @pytest.mark.parametrize("method", ["create_with_list", "create_with_array"])
 def test_create_users_in_bulk(user_api, cleanup, wait, method):
     with allure.step("Подготовить трёх пользователей"):
@@ -48,8 +47,7 @@ def test_create_users_in_bulk(user_api, cleanup, wait, method):
 
 @allure.story("Read")
 @allure.title("Получение пользователя по username")
-@allure.severity(allure.severity_level.CRITICAL)
-@pytest.mark.smoke
+@SMOKE
 def test_get_user_by_username(user_api, created_user, wait):
     response = wait(lambda: user_api.get(created_user.username), 200)
 
@@ -59,8 +57,7 @@ def test_get_user_by_username(user_api, created_user, wait):
 
 @allure.story("Update")
 @allure.title("Обновление пользователя")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 def test_update_user(user_api, created_user, wait_for):
     with allure.step("Подготовить изменения: имя и email"):
         updated = created_user.model_copy(update={"first_name": "Updated", "email": "updated@example.com"})
@@ -79,8 +76,7 @@ def test_update_user(user_api, created_user, wait_for):
 
 @allure.story("Delete")
 @allure.title("Удаление пользователя")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 def test_delete_user(user_api, created_user, wait):
     response = wait(lambda: user_api.delete(created_user.username), 200)
 
@@ -94,8 +90,7 @@ def test_delete_user(user_api, created_user, wait):
 
 @allure.story("Session")
 @allure.title("Логин возвращает сессию и заголовки лимитов")
-@allure.severity(allure.severity_level.CRITICAL)
-@pytest.mark.smoke
+@SMOKE
 def test_login_returns_session_and_rate_limit_headers(user_api, created_user):
     response = user_api.login(created_user.username, created_user.password)
 
@@ -107,8 +102,7 @@ def test_login_returns_session_and_rate_limit_headers(user_api, created_user):
 
 @allure.story("Session")
 @allure.title("Логаут")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 def test_logout(user_api):
     response = user_api.logout()
 
@@ -118,8 +112,7 @@ def test_logout(user_api):
 
 @allure.story("Negative")
 @allure.title("Запрос несуществующего пользователя возвращает 404")
-@allure.severity(allure.severity_level.MINOR)
-@pytest.mark.negative
+@NEGATIVE
 def test_get_nonexistent_user_returns_404(user_api):
     with allure.step("Взять username, которого нет на сервере"):
         username = f"no_such_user_{build_user().id}"
@@ -132,8 +125,7 @@ def test_get_nonexistent_user_returns_404(user_api):
 
 @allure.story("Negative")
 @allure.title("Удаление несуществующего пользователя возвращает 404")
-@allure.severity(allure.severity_level.MINOR)
-@pytest.mark.negative
+@NEGATIVE
 def test_delete_nonexistent_user_returns_404(user_api):
     with allure.step("Взять username, которого нет на сервере"):
         username = f"no_such_user_{build_user().id}"

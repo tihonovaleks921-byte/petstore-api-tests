@@ -3,15 +3,15 @@ import pytest
 
 from data.factories import build_pet
 from models import ApiResponse, Pet, PetStatus
+from tests.markers import PET, REGRESSION, SMOKE, module_marks
 from utils.assertions import assert_equal, assert_model
 
-pytestmark = [pytest.mark.pet, allure.feature("Pet")]
+pytestmark = module_marks(PET)
 
 
 @allure.story("Create")
 @allure.title("Создание питомца возвращает созданного питомца")
-@allure.severity(allure.severity_level.CRITICAL)
-@pytest.mark.smoke
+@SMOKE
 def test_create_pet_returns_created_pet(pet_api, cleanup):
     with allure.step("Подготовить питомца"):
         pet = build_pet()
@@ -25,8 +25,7 @@ def test_create_pet_returns_created_pet(pet_api, cleanup):
 
 @allure.story("Create")
 @allure.title("Создание питомца только с обязательными полями")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 def test_create_pet_with_required_fields_only(pet_api, cleanup):
     with allure.step("Подготовить питомца без необязательных полей"):
         pet = Pet(id=build_pet().id, name="minimal-pet", photoUrls=[])
@@ -43,8 +42,7 @@ def test_create_pet_with_required_fields_only(pet_api, cleanup):
 
 @allure.story("Read")
 @allure.title("Получение питомца по id")
-@allure.severity(allure.severity_level.CRITICAL)
-@pytest.mark.smoke
+@SMOKE
 def test_get_pet_by_id(pet_api, created_pet, wait):
     response = wait(lambda: pet_api.get(created_pet.id), 200)
 
@@ -54,8 +52,7 @@ def test_get_pet_by_id(pet_api, created_pet, wait):
 
 @allure.story("Update")
 @allure.title("Обновление имени и статуса питомца: {param_id}")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 @pytest.mark.parametrize("new_status", [PetStatus.PENDING, PetStatus.SOLD], ids=lambda s: s.value)
 def test_update_pet_name_and_status(pet_api, created_pet, wait_for, new_status):
     with allure.step(f"Подготовить изменения: имя с суффиксом -upd, статус {new_status.value}"):
@@ -77,8 +74,7 @@ def test_update_pet_name_and_status(pet_api, created_pet, wait_for, new_status):
 
 @allure.story("Update")
 @allure.title("Обновление питомца через form-data")
-@allure.severity(allure.severity_level.NORMAL)
-@pytest.mark.regression
+@REGRESSION
 def test_update_pet_with_form_data(pet_api, created_pet, wait, wait_for):
     response = wait(
         lambda: pet_api.update_with_form(created_pet.id, name="form-name", status=PetStatus.SOLD),
@@ -101,8 +97,7 @@ def test_update_pet_with_form_data(pet_api, created_pet, wait, wait_for):
 
 @allure.story("Delete")
 @allure.title("Удаление питомца")
-@allure.severity(allure.severity_level.CRITICAL)
-@pytest.mark.smoke
+@SMOKE
 def test_delete_pet(pet_api, created_pet, wait):
     response = wait(lambda: pet_api.delete(created_pet.id), 200)
 
