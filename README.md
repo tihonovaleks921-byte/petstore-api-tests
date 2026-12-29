@@ -9,7 +9,7 @@
 - **Модели ответов на pydantic v2**: каждый ответ проверяется на соответствие контракту (типы, обязательные поля, enum статусов).
 - **Фабрики тестовых данных** на Faker: уникальные ID, чтобы не пересекаться с чужими данными на общем сервере и при параллельном запуске.
 - **Подготовка окружения фикстурами**: настройки, клиенты, проверка доступности API и данные для Allure готовят pytest-фикстуры, без глобального состояния.
-- **Проверки вынесены в общие функции**: в тестах нет голых `assert`, каждая проверка видна шагом в Allure.
+- **Проверки вынесены в общие функции**: в тестах нет голых `assert`, любое равенство проверяет `assert_equal`, каждая проверка видна шагом в Allure.
 - **Фикстуры с автоочисткой**: созданные питомцы, заказы и пользователи удаляются после теста, даже если он упал.
 - **Ожидание согласованности данных** (`utils/waiters.py`): объяснение ниже, в разделе про нестабильность.
 - **Окружения**: конфиг на каждое окружение в `config/envs/`, выбор через `--env` или переменную `ENV`.
@@ -34,7 +34,7 @@ petstore-api-tests/
 ├── data/factories.py       # build_pet, build_order, build_user
 ├── models/                 # pydantic-модели: Pet, Order, User, ApiResponse
 ├── utils/
-│   ├── assertions.py       # все проверки: check_status, check_model, check_models_equal и др.
+│   ├── assertions.py       # все проверки: assert_equal, assert_model, assert_in и др.
 │   └── waiters.py          # wait_until, wait_for_status
 ├── tests/
 │   ├── conftest.py         # все фикстуры: окружение, клиенты, данные, очистка
@@ -133,23 +133,33 @@ pytest --env local
 
 ## Проверки
 
-В тестах нет голых `assert`: все проверки собраны в `utils/assertions.py` и переиспользуются во всех файлах. Каждая проверка в Allure-отчёте показана отдельным шагом с понятным названием, а при падении сообщение говорит, что ожидалось, что пришло и для какого запроса.
+В тестах нет голых `assert`: все проверки собраны в `utils/assertions.py` и переиспользуются во всех файлах. Каждая проверка в Allure-отчёте показана отдельным шагом, например `Status code == 200`, а при падении сообщение говорит, что ожидалось и что пришло. Запрос и ответ приложены к тому же тесту.
 
-| Группа | Функции |
-|---|---|
-| Ответ | `check_status`, `check_status_in` (с причиной, когда сервер расходится со спецификацией), `check_client_error`, `check_headers` |
-| Тело | `check_model` (схема pydantic, возвращает модель), `check_json_list`, `check_json_object`, `check_message`, `check_message_starts_with` |
-| Значения | `check_equal`, `check_models_equal` (в сообщении только отличающиеся поля, обе модели прикладываются в отчёт), `check_fields`, `check_timezone_aware` |
-| Коллекции | `check_not_empty`, `check_contains_id`, `check_all_have_field`, `check_mapping_types` |
-
-Типичный тест выглядит так:
+Любое равенство проверяется одной функцией `assert_equal(actual, expected, what)`:
 
 ```python
 response = pet_api.create(pet)
 
-check_status(response, 200)
-check_models_equal(check_model(response, Pet), pet)
+assert_equal(response.status_code, 200, "Status code")
+assert_equal(assert_model(response, ApiResponse).message, "Pet not found", "Message")
+assert_equal(assert_model(response, Pet), pet)   # модели сравниваются по полям
 ```
+
+Для двух pydantic-моделей `assert_equal` пишет в сообщении только отличающиеся поля и прикладывает обе модели в отчёт.
+
+Остальные функции нужны там, где проверка не сводится к равенству:
+
+| Функция | Пример |
+|---|---|
+| `assert_in` | `assert_in(response.status_code, range(400, 500), "Status code")`; параметр `reason` объясняет, почему проверка нестрогая |
+| `assert_contains` | `assert_contains(response.headers, "X-Rate-Limit", "Response headers")` |
+| `assert_starts_with` | `assert_starts_with(message, "logged in user session:", "Message")` |
+| `assert_all_in` | `assert_all_in(statuses, {"sold"}, "Statuses of found pets")` |
+| `assert_not_empty` | `assert_not_empty(inventory, "Inventory")` |
+| `assert_model` | проверяет тело по pydantic-схеме и возвращает модель |
+| `assert_json` | `assert_json(response, list)`: тело это JSON-массив, возвращает его |
+| `assert_mapping_types` | ключи и значения словаря нужных типов |
+| `assert_timezone_aware` | дата-время с часовым поясом |
 
 ## Allure-отчёт
 

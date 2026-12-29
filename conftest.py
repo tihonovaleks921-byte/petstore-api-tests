@@ -1,7 +1,6 @@
 """Project-level pytest hooks. They only declare the --env option and shape the
 report; everything that prepares the environment (settings, clients, Allure
 environment info, data) is a fixture in tests/conftest.py."""
-import allure
 
 from core.config import DEFAULT_ENV, available_envs, resolve_env_name
 
@@ -15,10 +14,8 @@ def pytest_addoption(parser):
         help=f"environment from config/envs/; default: ENV variable or {DEFAULT_ENV!r}",
     )
 
-
 def pytest_report_header(config):
     return f"Environment: {resolve_env_name(config.getoption('--env'))}"
-
 
 def pytest_collection_modifyitems(config, items):
     """Readable Allure titles from function names, unless @allure.title is set.

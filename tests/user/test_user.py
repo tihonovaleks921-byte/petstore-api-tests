@@ -2,16 +2,8 @@ import allure
 import pytest
 
 from data.factories import build_user
-from models import User
-from utils.assertions import (
-    check_fields,
-    check_headers,
-    check_message,
-    check_message_starts_with,
-    check_model,
-    check_models_equal,
-    check_status,
-)
+from models import ApiResponse, User
+from utils.assertions import assert_contains, assert_equal, assert_model, assert_starts_with
 
 pytestmark = [pytest.mark.user, allure.feature("User")]
 
@@ -27,8 +19,8 @@ def test_create_user(user_api, cleanup):
 
     response = user_api.create(user)
 
-    check_status(response, 200)
-    check_message(response, str(user.id))
+    assert_equal(response.status_code, 200, "Status code")
+    assert_equal(assert_model(response, ApiResponse).message, str(user.id), "Message")
 
 
 @allure.story("Create")
@@ -44,12 +36,14 @@ def test_create_users_in_bulk(user_api, cleanup, wait, method):
 
     response = getattr(user_api, method)(users)
 
-    check_status(response, 200)
+    assert_equal(response.status_code, 200, "Status code")
     for u in users:
         with allure.step(f"Пользователь {u.username} создан"):
             read_back = wait(lambda name=u.username: user_api.get(name), 200)
-            check_status(read_back, 200)
-            check_fields(check_model(read_back, User), id=u.id, username=u.username)
+            assert_equal(read_back.status_code, 200, "Status code")
+            user = assert_model(read_back, User)
+            assert_equal(user.id, u.id, "User id")
+            assert_equal(user.username, u.username, "Username")
 
 
 @allure.story("Read")
@@ -59,8 +53,8 @@ def test_create_users_in_bulk(user_api, cleanup, wait, method):
 def test_get_user_by_username(user_api, created_user, wait):
     response = wait(lambda: user_api.get(created_user.username), 200)
 
-    check_status(response, 200)
-    check_models_equal(check_model(response, User), created_user)
+    assert_equal(response.status_code, 200, "Status code")
+    assert_equal(assert_model(response, User), created_user)
 
 
 @allure.story("Update")
@@ -73,14 +67,14 @@ def test_update_user(user_api, created_user, wait_for):
 
     response = user_api.update(created_user.username, updated)
 
-    check_status(response, 200)
+    assert_equal(response.status_code, 200, "Status code")
     with allure.step("Дождаться, пока изменения станут видны при чтении"):
         read_back = wait_for(
             lambda: user_api.get(created_user.username),
             lambda r: r.status_code == 200 and r.json().get("firstName") == "Updated",
         )
-    check_status(read_back, 200)
-    check_models_equal(check_model(read_back, User), updated)
+    assert_equal(read_back.status_code, 200, "Status code")
+    assert_equal(assert_model(read_back, User), updated)
 
 
 @allure.story("Delete")
@@ -90,12 +84,12 @@ def test_update_user(user_api, created_user, wait_for):
 def test_delete_user(user_api, created_user, wait):
     response = wait(lambda: user_api.delete(created_user.username), 200)
 
-    check_status(response, 200)
-    check_message(response, created_user.username)
+    assert_equal(response.status_code, 200, "Status code")
+    assert_equal(assert_model(response, ApiResponse).message, created_user.username, "Message")
 
     with allure.step("Убедиться, что пользователь больше не находится"):
         read_back = wait(lambda: user_api.get(created_user.username), 404)
-    check_status(read_back, 404)
+    assert_equal(read_back.status_code, 404, "Status code")
 
 
 @allure.story("Session")
@@ -105,9 +99,10 @@ def test_delete_user(user_api, created_user, wait):
 def test_login_returns_session_and_rate_limit_headers(user_api, created_user):
     response = user_api.login(created_user.username, created_user.password)
 
-    check_status(response, 200)
-    check_message_starts_with(response, "logged in user session:")
-    check_headers(response, "X-Rate-Limit", "X-Expires-After")
+    assert_equal(response.status_code, 200, "Status code")
+    assert_starts_with(assert_model(response, ApiResponse).message, "logged in user session:", "Message")
+    assert_contains(response.headers, "X-Rate-Limit", "Response headers")
+    assert_contains(response.headers, "X-Expires-After", "Response headers")
 
 
 @allure.story("Session")
@@ -117,8 +112,8 @@ def test_login_returns_session_and_rate_limit_headers(user_api, created_user):
 def test_logout(user_api):
     response = user_api.logout()
 
-    check_status(response, 200)
-    check_message(response, "ok")
+    assert_equal(response.status_code, 200, "Status code")
+    assert_equal(assert_model(response, ApiResponse).message, "ok", "Message")
 
 
 @allure.story("Negative")
@@ -131,8 +126,8 @@ def test_get_nonexistent_user_returns_404(user_api):
 
     response = user_api.get(username)
 
-    check_status(response, 404)
-    check_message(response, "User not found")
+    assert_equal(response.status_code, 404, "Status code")
+    assert_equal(assert_model(response, ApiResponse).message, "User not found", "Message")
 
 
 @allure.story("Negative")
@@ -145,4 +140,4 @@ def test_delete_nonexistent_user_returns_404(user_api):
 
     response = user_api.delete(username)
 
-    check_status(response, 404)
+    assert_equal(response.status_code, 404, "Status code")

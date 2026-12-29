@@ -2,8 +2,8 @@ import allure
 import pytest
 
 from data.factories import build_pet
-from models import Pet, PetStatus
-from utils.assertions import check_fields, check_message, check_model, check_models_equal, check_status
+from models import ApiResponse, Pet, PetStatus
+from utils.assertions import assert_equal, assert_model
 
 pytestmark = [pytest.mark.pet, allure.feature("Pet")]
 
@@ -19,8 +19,8 @@ def test_create_pet_returns_created_pet(pet_api, cleanup):
 
     response = pet_api.create(pet)
 
-    check_status(response, 200)
-    check_models_equal(check_model(response, Pet), pet)
+    assert_equal(response.status_code, 200, "Status code")
+    assert_equal(assert_model(response, Pet), pet)
 
 
 @allure.story("Create")
@@ -34,8 +34,11 @@ def test_create_pet_with_required_fields_only(pet_api, cleanup):
 
     response = pet_api.create(pet)
 
-    check_status(response, 200)
-    check_fields(check_model(response, Pet), id=pet.id, name=pet.name, photo_urls=[])
+    assert_equal(response.status_code, 200, "Status code")
+    body = assert_model(response, Pet)
+    assert_equal(body.id, pet.id, "Pet id")
+    assert_equal(body.name, pet.name, "Pet name")
+    assert_equal(body.photo_urls, [], "Pet photoUrls")
 
 
 @allure.story("Read")
@@ -45,8 +48,8 @@ def test_create_pet_with_required_fields_only(pet_api, cleanup):
 def test_get_pet_by_id(pet_api, created_pet, wait):
     response = wait(lambda: pet_api.get(created_pet.id), 200)
 
-    check_status(response, 200)
-    check_models_equal(check_model(response, Pet), created_pet)
+    assert_equal(response.status_code, 200, "Status code")
+    assert_equal(assert_model(response, Pet), created_pet)
 
 
 @allure.story("Update")
@@ -60,16 +63,16 @@ def test_update_pet_name_and_status(pet_api, created_pet, wait_for, new_status):
 
     response = pet_api.update(updated)
 
-    check_status(response, 200)
-    check_models_equal(check_model(response, Pet), updated)
+    assert_equal(response.status_code, 200, "Status code")
+    assert_equal(assert_model(response, Pet), updated)
 
     with allure.step("Дождаться, пока изменения станут видны при чтении"):
         read_back = wait_for(
             lambda: pet_api.get(created_pet.id),
             lambda r: r.status_code == 200 and r.json().get("status") == new_status.value,
         )
-    check_status(read_back, 200)
-    check_models_equal(check_model(read_back, Pet), updated)
+    assert_equal(read_back.status_code, 200, "Status code")
+    assert_equal(assert_model(read_back, Pet), updated)
 
 
 @allure.story("Update")
@@ -82,16 +85,18 @@ def test_update_pet_with_form_data(pet_api, created_pet, wait, wait_for):
         200,
     )
 
-    check_status(response, 200)
-    check_message(response, str(created_pet.id))
+    assert_equal(response.status_code, 200, "Status code")
+    assert_equal(assert_model(response, ApiResponse).message, str(created_pet.id), "Message")
 
     with allure.step("Дождаться, пока новое имя станет видно при чтении"):
         read_back = wait_for(
             lambda: pet_api.get(created_pet.id),
             lambda r: r.status_code == 200 and r.json().get("name") == "form-name",
         )
-    check_status(read_back, 200)
-    check_fields(check_model(read_back, Pet), name="form-name", status=PetStatus.SOLD)
+    assert_equal(read_back.status_code, 200, "Status code")
+    pet = assert_model(read_back, Pet)
+    assert_equal(pet.name, "form-name", "Pet name")
+    assert_equal(pet.status, PetStatus.SOLD, "Pet status")
 
 
 @allure.story("Delete")
@@ -101,9 +106,9 @@ def test_update_pet_with_form_data(pet_api, created_pet, wait, wait_for):
 def test_delete_pet(pet_api, created_pet, wait):
     response = wait(lambda: pet_api.delete(created_pet.id), 200)
 
-    check_status(response, 200)
-    check_message(response, str(created_pet.id))
+    assert_equal(response.status_code, 200, "Status code")
+    assert_equal(assert_model(response, ApiResponse).message, str(created_pet.id), "Message")
 
     with allure.step("Убедиться, что питомец больше не находится"):
         read_back = wait(lambda: pet_api.get(created_pet.id), 404)
-    check_status(read_back, 404)
+    assert_equal(read_back.status_code, 404, "Status code")
