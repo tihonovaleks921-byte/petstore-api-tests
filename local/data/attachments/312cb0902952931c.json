@@ -1,0 +1,18 @@
+{
+  "id": 9162845135,
+  "name": "qa-gregory-5647",
+  "photoUrls": [
+    "https://dummyimage.com/242x575"
+  ],
+  "category": {
+    "id": 95,
+    "name": "birds"
+  },
+  "tags": [
+    {
+      "id": 95,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

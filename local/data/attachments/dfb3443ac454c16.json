@@ -1,0 +1,18 @@
+{
+  "id": 9122880002,
+  "category": {
+    "id": 19,
+    "name": "cats"
+  },
+  "name": "qa-emily-2843",
+  "photoUrls": [
+    "https://placekittens.com/127/439"
+  ],
+  "tags": [
+    {
+      "id": 27,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "id": 3,
+    "category": {
+      "id": 2,
+      "name": "Cats"
+    },
+    "name": "Cat 3",
+    "photoUrls": [
+      "url1",
+      "url2"
+    ],
+    "tags": [
+      {
+        "id": 1,
+        "name": "tag3"
+      },
+      {
+        "id": 2,
+        "name": "tag4"
+      }
+    ],
+    "status": "pending"
+  },
+  {
+    "id": 6,
+    "category": {
+      "id": 1,
+      "name": "Dogs"
+    },
+    "name": "Dog 3",
+    "photoUrls": [
+      "url1",
+      "url2"
+    ],
+    "tags": [
+      {
+        "id": 1,
+        "name": "tag3"
+      },
+      {
+        "id": 2,
+        "name": "tag4"
+      }
+    ],
+    "status": "pending"
+  },
+  {
+    "id": 9127968026,
+    "category": {
+      "id": 14,
+      "name": "birds"
+    },
+    "name": "qa-anne-6843",
+    "photoUrls": [
+      "https://placekittens.com/239/924"
+    ],
+    "tags": [
+      {
+        "id": 17,
+        "name": "autotest"
+      }
+    ],
+    "status": "pending"
+  }
+]

@@ -1,0 +1,5 @@
+curl -X POST 'http://localhost:8080/v2/pet/9162845135' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  -d 'name=form-name&status=sold'

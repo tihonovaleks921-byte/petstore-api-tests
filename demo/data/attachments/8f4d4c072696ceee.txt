@@ -1,0 +1,8 @@
+14:27:11 [INFO] http: POST https://petstore.swagger.io/v2/pet -> 200 (53 ms)
+14:27:11 [INFO] http: GET https://petstore.swagger.io/v2/pet/9129648705 -> 200 (53 ms)
+14:27:11 [INFO] http: POST https://petstore.swagger.io/v2/store/order -> 200 (53 ms)
+14:27:11 [INFO] http: GET https://petstore.swagger.io/v2/store/order/9116188877 -> 200 (53 ms)
+14:27:11 [INFO] http: DELETE https://petstore.swagger.io/v2/store/order/9116188877 -> 200 (53 ms)
+14:27:11 [INFO] http: GET https://petstore.swagger.io/v2/store/order/9116188877 -> 404 (53 ms)
+14:27:11 [INFO] http: DELETE https://petstore.swagger.io/v2/store/order/9116188877 -> 404 (52 ms)
+14:27:11 [INFO] http: DELETE https://petstore.swagger.io/v2/pet/9129648705 -> 200 (53 ms)

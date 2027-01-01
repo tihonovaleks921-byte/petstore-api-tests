@@ -1,0 +1,1 @@
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/user/no_such_user_9189649051 -> 404 (2 ms)

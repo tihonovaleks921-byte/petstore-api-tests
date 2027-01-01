@@ -1,0 +1,5 @@
+curl -X POST 'http://localhost:8080/v2/pet' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": 1, "name": "broken"'

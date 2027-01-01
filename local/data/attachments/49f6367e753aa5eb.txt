@@ -1,0 +1,5 @@
+curl -X PUT 'http://localhost:8080/v2/user/qa_ellisonsteven_60388' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": 9104780400, "username": "qa_ellisonsteven_60388", "firstName": "Updated", "lastName": "Love", "email": "updated@example.com", "password": "wTn4cY&k_a@*", "phone": "2422152789937", "userStatus": 1}'

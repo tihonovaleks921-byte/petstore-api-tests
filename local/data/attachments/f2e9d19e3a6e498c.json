@@ -1,0 +1,18 @@
+{
+  "id": 9167346404,
+  "category": {
+    "id": 18,
+    "name": "cats"
+  },
+  "name": "qa-edward-4235",
+  "photoUrls": [
+    "https://dummyimage.com/126x791"
+  ],
+  "tags": [
+    {
+      "id": 32,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

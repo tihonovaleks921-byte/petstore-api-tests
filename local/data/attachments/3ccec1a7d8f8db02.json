@@ -1,0 +1,18 @@
+{
+  "id": 9147994493,
+  "name": "qa-alice-2896",
+  "photoUrls": [
+    "https://dummyimage.com/234x991"
+  ],
+  "category": {
+    "id": 7,
+    "name": "birds"
+  },
+  "tags": [
+    {
+      "id": 19,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

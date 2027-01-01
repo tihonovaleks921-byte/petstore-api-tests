@@ -1,0 +1,18 @@
+{
+  "id": 9179173960,
+  "category": {
+    "id": 77,
+    "name": "birds"
+  },
+  "name": "qa-albert-3390",
+  "photoUrls": [
+    "https://dummyimage.com/431x1001"
+  ],
+  "tags": [
+    {
+      "id": 78,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

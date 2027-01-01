@@ -1,0 +1,1 @@
+[{"values":["demo"],"name":"Environment"},{"values":["https://petstore.swagger.io/v2"],"name":"Base.URL"},{"values":["3.12.16"],"name":"Python"},{"values":["9.2.0"],"name":"pytest"},{"values":["Linux 7.0.0-1024-azure"],"name":"OS"},{"values":["GitHub Actions"],"name":"Run.by"},{"values":["2591aab"],"name":"Commit"}]

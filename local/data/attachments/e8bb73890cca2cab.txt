@@ -1,0 +1,3 @@
+14:27:19 [INFO] http: POST http://localhost:8080/v2/pet -> 200 (3 ms)
+14:27:19 [INFO] http: GET http://localhost:8080/v2/pet/findByStatus?status=pending -> 200 (4 ms)
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/pet/9127968026 -> 200 (5 ms)

@@ -1,0 +1,18 @@
+{
+  "id": 9140255696,
+  "category": {
+    "id": 25,
+    "name": "birds"
+  },
+  "name": "qa-michael-4104",
+  "photoUrls": [
+    "https://dummyimage.com/183x711"
+  ],
+  "tags": [
+    {
+      "id": 69,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

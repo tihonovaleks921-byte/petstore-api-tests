@@ -1,0 +1,3 @@
+14:27:18 [INFO] fixtures: Environment local -> http://localhost:8080/v2
+14:27:18 [INFO] http: GET http://localhost:8080/v2/store/inventory -> 200 (5 ms)
+14:27:18 [INFO] http: GET http://localhost:8080/v2/pet/findByStatus?status=sold -> 200 (58 ms)

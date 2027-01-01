@@ -1,0 +1,1 @@
+14:27:11 [INFO] http: GET https://petstore.swagger.io/v2/user/logout -> 200 (52 ms)

@@ -1,0 +1,4 @@
+14:27:09 [INFO] fixtures: Environment demo -> https://petstore.swagger.io/v2
+14:27:10 [INFO] http: GET https://petstore.swagger.io/v2/store/inventory -> 200 (251 ms)
+14:27:10 [INFO] http: POST https://petstore.swagger.io/v2/pet -> 200 (52 ms)
+14:27:10 [INFO] http: DELETE https://petstore.swagger.io/v2/pet/9123516046 -> 200 (52 ms)

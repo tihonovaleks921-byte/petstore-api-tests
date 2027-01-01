@@ -1,0 +1,3 @@
+curl -X DELETE 'https://petstore.swagger.io/v2/store/order/9136031927' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key'

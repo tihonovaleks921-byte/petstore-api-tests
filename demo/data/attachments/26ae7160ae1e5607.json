@@ -1,0 +1,18 @@
+{
+  "id": 9152771315,
+  "category": {
+    "id": 88,
+    "name": "cats"
+  },
+  "name": "qa-laura-8612",
+  "photoUrls": [
+    "https://picsum.photos/365/872"
+  ],
+  "tags": [
+    {
+      "id": 23,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

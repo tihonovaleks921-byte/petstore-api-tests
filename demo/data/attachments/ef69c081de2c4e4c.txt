@@ -1,0 +1,5 @@
+curl -X PUT 'https://petstore.swagger.io/v2/pet' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": 9157451652, "name": "qa-jennifer-7957-upd", "photoUrls": ["https://placekittens.com/424/963"], "category": {"id": 39, "name": "cats"}, "tags": [{"id": 25, "name": "autotest"}], "status": "pending"}'

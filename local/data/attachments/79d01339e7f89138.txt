@@ -1,0 +1,5 @@
+curl -X POST 'http://localhost:8080/v2/pet' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": 9138644577, "name": "qa-andrew-7525", "photoUrls": ["https://placekittens.com/236/667"], "category": {"id": 55, "name": "cats"}, "tags": [{"id": 50, "name": "autotest"}], "status": "available"}'

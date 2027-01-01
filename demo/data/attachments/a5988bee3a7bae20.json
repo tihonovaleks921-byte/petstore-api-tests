@@ -1,0 +1,18 @@
+{
+  "id": 9169941634,
+  "category": {
+    "id": 22,
+    "name": "cats"
+  },
+  "name": "qa-shirley-2811",
+  "photoUrls": [
+    "https://dummyimage.com/936x630"
+  ],
+  "tags": [
+    {
+      "id": 100,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

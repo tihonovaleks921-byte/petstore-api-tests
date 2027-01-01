@@ -1,0 +1,18 @@
+{
+  "id": 9168458772,
+  "category": {
+    "id": 43,
+    "name": "dogs"
+  },
+  "name": "qa-patrick-3598",
+  "photoUrls": [
+    "https://dummyimage.com/829x858"
+  ],
+  "tags": [
+    {
+      "id": 31,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

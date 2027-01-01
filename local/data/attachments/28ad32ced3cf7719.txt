@@ -1,0 +1,7 @@
+14:27:19 [INFO] http: POST http://localhost:8080/v2/user/createWithList -> 200 (2 ms)
+14:27:19 [INFO] http: GET http://localhost:8080/v2/user/qa_vfrancis_40717 -> 200 (4 ms)
+14:27:19 [INFO] http: GET http://localhost:8080/v2/user/qa_alicia34_11307 -> 200 (4 ms)
+14:27:19 [INFO] http: GET http://localhost:8080/v2/user/qa_normarodriguez_25904 -> 200 (2 ms)
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/user/qa_normarodriguez_25904 -> 200 (2 ms)
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/user/qa_alicia34_11307 -> 200 (1 ms)
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/user/qa_vfrancis_40717 -> 200 (2 ms)

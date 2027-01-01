@@ -1,0 +1,18 @@
+{
+  "id": 9188803402,
+  "category": {
+    "id": 51,
+    "name": "cats"
+  },
+  "name": "qa-jacob-5986",
+  "photoUrls": [
+    "https://picsum.photos/617/716"
+  ],
+  "tags": [
+    {
+      "id": 8,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

@@ -1,0 +1,5 @@
+curl -X POST 'http://localhost:8080/v2/pet' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": 9156809820, "name": "qa-alan-1821", "photoUrls": ["https://picsum.photos/884/349"], "category": {"id": 50, "name": "dogs"}, "tags": [{"id": 49, "name": "autotest"}], "status": "available"}'

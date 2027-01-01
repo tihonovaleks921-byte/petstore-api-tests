@@ -1,0 +1,18 @@
+{
+  "id": 9199706603,
+  "category": {
+    "id": 7,
+    "name": "birds"
+  },
+  "name": "qa-shane-9952",
+  "photoUrls": [
+    "https://dummyimage.com/384x328"
+  ],
+  "tags": [
+    {
+      "id": 8,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

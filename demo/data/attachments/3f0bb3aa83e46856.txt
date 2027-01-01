@@ -1,0 +1,5 @@
+curl -X PUT 'https://petstore.swagger.io/v2/user/qa_rowemichael_44949' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": 9110665967, "username": "qa_rowemichael_44949", "firstName": "Updated", "lastName": "Carroll", "email": "updated@example.com", "password": "(0jUWZEjnBBx", "phone": "8754043928166", "userStatus": 1}'

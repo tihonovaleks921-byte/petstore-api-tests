@@ -1,0 +1,1 @@
+14:27:10 [INFO] http: GET https://petstore.swagger.io/v2/pet/9156597619 -> 404 (54 ms)

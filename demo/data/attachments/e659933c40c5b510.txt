@@ -1,0 +1,3 @@
+curl -X GET 'https://petstore.swagger.io/v2/store/inventory' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key'

@@ -1,0 +1,10 @@
+404 Not Found (51 ms)
+
+Date: Fri, 01 Jan 2027 14:27:11 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, POST, DELETE, PUT
+Access-Control-Allow-Headers: Content-Type, api_key, Authorization
+Server: Jetty(9.4.58.v20250814)

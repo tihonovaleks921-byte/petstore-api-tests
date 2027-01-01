@@ -1,0 +1,1 @@
+14:27:19 [INFO] http: GET http://localhost:8080/v2/pet/findByStatus?status=pending -> 200 (3 ms)

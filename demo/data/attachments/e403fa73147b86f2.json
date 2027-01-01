@@ -1,0 +1,18 @@
+{
+  "id": 9117994934,
+  "category": {
+    "id": 16,
+    "name": "birds"
+  },
+  "name": "qa-claudia-5809",
+  "photoUrls": [
+    "https://placekittens.com/1001/239"
+  ],
+  "tags": [
+    {
+      "id": 71,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

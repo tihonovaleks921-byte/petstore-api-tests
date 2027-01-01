@@ -1,0 +1,3 @@
+14:27:10 [INFO] http: POST https://petstore.swagger.io/v2/pet -> 200 (52 ms)
+14:27:10 [INFO] http: GET https://petstore.swagger.io/v2/pet/findByStatus?status=pending -> 200 (52 ms)
+14:27:10 [INFO] http: DELETE https://petstore.swagger.io/v2/pet/9194164106 -> 200 (51 ms)

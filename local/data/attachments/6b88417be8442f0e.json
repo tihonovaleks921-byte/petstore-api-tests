@@ -1,0 +1,18 @@
+{
+  "id": 9133378731,
+  "category": {
+    "id": 1,
+    "name": "birds"
+  },
+  "name": "qa-joel-6648",
+  "photoUrls": [
+    "https://dummyimage.com/468x298"
+  ],
+  "tags": [
+    {
+      "id": 96,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

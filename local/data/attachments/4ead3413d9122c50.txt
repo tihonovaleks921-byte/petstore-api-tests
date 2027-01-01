@@ -1,0 +1,5 @@
+curl -X POST 'http://localhost:8080/v2/user/createWithArray' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '[{"id": 9113725897, "username": "qa_michael59_20618", "firstName": "Theresa", "lastName": "Stevenson", "email": "denisesmith@example.org", "password": "i)1HgCEU$zn0", "phone": "8274813263812", "userStatus": 1}, {"id": 9101556563, "username": "qa_teresatorres_13784", "firstName": "Joy", "lastName": "Roy", "email": "rwebb@example.com", "password": "X7T_+2Zvpz^#", "phone": "7004062306726", "userStatus": 1}, {"id": 9176739863, "username": "qa_marywoods_76058", "firstName": "Amy", "lastName": "Green", "email": "roy06@example.com", "password": "svsWi7Au$7&1", "phone": "4094968950522", "userStatus": 1}]'

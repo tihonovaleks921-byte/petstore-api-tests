@@ -1,0 +1,18 @@
+{
+  "id": 9162845135,
+  "category": {
+    "id": 95,
+    "name": "birds"
+  },
+  "name": "form-name",
+  "photoUrls": [
+    "https://dummyimage.com/242x575"
+  ],
+  "tags": [
+    {
+      "id": 95,
+      "name": "autotest"
+    }
+  ],
+  "status": "sold"
+}

@@ -1,0 +1,4 @@
+14:27:11 [INFO] http: POST https://petstore.swagger.io/v2/user -> 200 (53 ms)
+14:27:11 [INFO] http: GET https://petstore.swagger.io/v2/user/qa_amber54_38169 -> 200 (52 ms)
+14:27:11 [INFO] http: GET https://petstore.swagger.io/v2/user/qa_amber54_38169 -> 200 (52 ms)
+14:27:11 [INFO] http: DELETE https://petstore.swagger.io/v2/user/qa_amber54_38169 -> 200 (52 ms)

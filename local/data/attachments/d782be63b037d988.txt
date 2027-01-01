@@ -1,0 +1,8 @@
+14:27:19 [INFO] http: POST http://localhost:8080/v2/pet -> 200 (2 ms)
+14:27:19 [INFO] http: GET http://localhost:8080/v2/pet/9167346404 -> 200 (1 ms)
+14:27:19 [INFO] http: POST http://localhost:8080/v2/store/order -> 200 (1 ms)
+14:27:19 [INFO] http: GET http://localhost:8080/v2/store/order/9102005640 -> 200 (1 ms)
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/store/order/9102005640 -> 200 (1 ms)
+14:27:19 [INFO] http: GET http://localhost:8080/v2/store/order/9102005640 -> 404 (1 ms)
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/store/order/9102005640 -> 404 (1 ms)
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/pet/9167346404 -> 200 (1 ms)

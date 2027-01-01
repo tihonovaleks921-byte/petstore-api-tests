@@ -1,0 +1,3 @@
+14:27:09 [INFO] fixtures: Environment demo -> https://petstore.swagger.io/v2
+14:27:10 [INFO] http: GET https://petstore.swagger.io/v2/store/inventory -> 200 (253 ms)
+14:27:10 [INFO] http: GET https://petstore.swagger.io/v2/pet/findByStatus?status=pending&status=sold -> 200 (53 ms)

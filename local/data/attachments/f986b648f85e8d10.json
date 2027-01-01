@@ -1,0 +1,18 @@
+{
+  "id": 9183468487,
+  "name": "qa-thomas-6272",
+  "photoUrls": [
+    "https://picsum.photos/261/466"
+  ],
+  "category": {
+    "id": 29,
+    "name": "birds"
+  },
+  "tags": [
+    {
+      "id": 16,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

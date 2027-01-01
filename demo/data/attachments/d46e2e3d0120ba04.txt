@@ -1,0 +1,5 @@
+curl -X POST 'https://petstore.swagger.io/v2/store/order' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": 9126008125, "petId": 9188803402, "quantity": 2, "shipDate": "2027-01-05T14:27:11Z", "status": "placed", "complete": false}'

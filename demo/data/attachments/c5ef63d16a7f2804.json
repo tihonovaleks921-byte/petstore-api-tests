@@ -1,0 +1,18 @@
+{
+  "id": 9157451652,
+  "name": "qa-jennifer-7957-upd",
+  "photoUrls": [
+    "https://placekittens.com/424/963"
+  ],
+  "category": {
+    "id": 39,
+    "name": "cats"
+  },
+  "tags": [
+    {
+      "id": 25,
+      "name": "autotest"
+    }
+  ],
+  "status": "pending"
+}

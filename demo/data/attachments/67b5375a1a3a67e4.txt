@@ -1,0 +1,5 @@
+curl -X POST 'https://petstore.swagger.io/v2/user/createWithList' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '[{"id": 9118519026, "username": "qa_umurray_97609", "firstName": "Aaron", "lastName": "Miller", "email": "evansdaniel@example.org", "password": "X^Z4*q%6P45W", "phone": "3238257927941", "userStatus": 1}, {"id": 9120679033, "username": "qa_robertswhitney_27387", "firstName": "Jacob", "lastName": "Golden", "email": "patriciaadams@example.net", "password": "@0PdfeQzfCNG", "phone": "3815173375296", "userStatus": 1}, {"id": 9190778832, "username": "qa_wlozano_48382", "firstName": "Darren", "lastName": "Potter", "email": "bakerelizabeth@example.net", "password": "_62p$&HuNzC2", "phone": "6891064764102", "userStatus": 1}]'

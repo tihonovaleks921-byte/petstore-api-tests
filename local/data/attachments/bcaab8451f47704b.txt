@@ -1,0 +1,2 @@
+14:27:19 [INFO] http: POST http://localhost:8080/v2/user -> 200 (4 ms)
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/user/qa_rlynch_56302 -> 200 (9 ms)

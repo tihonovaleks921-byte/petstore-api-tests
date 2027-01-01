@@ -1,0 +1,7 @@
+14:27:11 [INFO] http: POST https://petstore.swagger.io/v2/user/createWithArray -> 200 (52 ms)
+14:27:11 [INFO] http: GET https://petstore.swagger.io/v2/user/qa_vjordan_53250 -> 200 (51 ms)
+14:27:11 [INFO] http: GET https://petstore.swagger.io/v2/user/qa_colleen49_78537 -> 200 (52 ms)
+14:27:11 [INFO] http: GET https://petstore.swagger.io/v2/user/qa_fullerstephanie_79741 -> 200 (52 ms)
+14:27:11 [INFO] http: DELETE https://petstore.swagger.io/v2/user/qa_fullerstephanie_79741 -> 200 (51 ms)
+14:27:11 [INFO] http: DELETE https://petstore.swagger.io/v2/user/qa_colleen49_78537 -> 200 (51 ms)
+14:27:11 [INFO] http: DELETE https://petstore.swagger.io/v2/user/qa_vjordan_53250 -> 200 (52 ms)

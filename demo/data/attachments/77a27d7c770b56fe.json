@@ -1,0 +1,18 @@
+{
+  "id": 9170001879,
+  "category": {
+    "id": 41,
+    "name": "dogs"
+  },
+  "name": "qa-randy-7584",
+  "photoUrls": [
+    "https://placekittens.com/585/386"
+  ],
+  "tags": [
+    {
+      "id": 31,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

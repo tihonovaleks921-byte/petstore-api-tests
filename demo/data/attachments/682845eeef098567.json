@@ -1,0 +1,18 @@
+{
+  "id": 9194164106,
+  "name": "qa-rebecca-2869",
+  "photoUrls": [
+    "https://dummyimage.com/421x796"
+  ],
+  "category": {
+    "id": 56,
+    "name": "cats"
+  },
+  "tags": [
+    {
+      "id": 25,
+      "name": "autotest"
+    }
+  ],
+  "status": "pending"
+}

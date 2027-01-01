@@ -1,0 +1,18 @@
+{
+  "id": 9155035859,
+  "category": {
+    "id": 50,
+    "name": "birds"
+  },
+  "name": "qa-tony-1600-upd",
+  "photoUrls": [
+    "https://picsum.photos/503/891"
+  ],
+  "tags": [
+    {
+      "id": 32,
+      "name": "autotest"
+    }
+  ],
+  "status": "pending"
+}

@@ -1,0 +1,18 @@
+{
+  "id": 9129648705,
+  "category": {
+    "id": 90,
+    "name": "dogs"
+  },
+  "name": "qa-daniel-7833",
+  "photoUrls": [
+    "https://dummyimage.com/495x68"
+  ],
+  "tags": [
+    {
+      "id": 71,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

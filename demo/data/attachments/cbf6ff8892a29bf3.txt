@@ -1,0 +1,5 @@
+curl -X POST 'https://petstore.swagger.io/v2/pet' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": 1, "name": "broken"'

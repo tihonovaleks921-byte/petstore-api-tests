@@ -1,0 +1,18 @@
+{
+  "id": 9127968026,
+  "name": "qa-anne-6843",
+  "photoUrls": [
+    "https://placekittens.com/239/924"
+  ],
+  "category": {
+    "id": 14,
+    "name": "birds"
+  },
+  "tags": [
+    {
+      "id": 17,
+      "name": "autotest"
+    }
+  ],
+  "status": "pending"
+}

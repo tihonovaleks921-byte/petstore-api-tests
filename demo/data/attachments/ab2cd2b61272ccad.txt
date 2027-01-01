@@ -1,0 +1,5 @@
+curl -X POST 'https://petstore.swagger.io/v2/pet' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": 9179173960, "name": "qa-albert-3390", "photoUrls": ["https://dummyimage.com/431x1001"], "category": {"id": 77, "name": "birds"}, "tags": [{"id": 78, "name": "autotest"}], "status": "available"}'

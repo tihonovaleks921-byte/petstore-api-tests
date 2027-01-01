@@ -1,0 +1,18 @@
+{
+  "id": 9138644577,
+  "category": {
+    "id": 55,
+    "name": "cats"
+  },
+  "name": "qa-andrew-7525",
+  "photoUrls": [
+    "https://placekittens.com/236/667"
+  ],
+  "tags": [
+    {
+      "id": 50,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

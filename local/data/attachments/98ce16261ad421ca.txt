@@ -1,0 +1,7 @@
+404 Not Found (2 ms)
+
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, POST, DELETE, PUT
+Access-Control-Allow-Headers: Content-Type, api_key, Authorization
+Content-Length: 0
+Server: Jetty(9.4.58.v20250814)

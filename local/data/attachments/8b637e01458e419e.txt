@@ -1,0 +1,3 @@
+curl -X GET 'http://localhost:8080/v2/user/qa_teresatorres_13784' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key'

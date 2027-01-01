@@ -1,0 +1,5 @@
+curl -X PUT 'http://localhost:8080/v2/pet' \
+  -H 'Accept: application/json' \
+  -H 'api_key: special-key' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": 9133378731, "name": "qa-joel-6648-upd", "photoUrls": ["https://dummyimage.com/468x298"], "category": {"id": 1, "name": "birds"}, "tags": [{"id": 96, "name": "autotest"}], "status": "sold"}'

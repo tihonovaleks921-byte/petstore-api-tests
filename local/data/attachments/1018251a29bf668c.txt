@@ -1,0 +1,9 @@
+200 OK (3 ms)
+
+Date: Fri, 01 Jan 2027 14:27:19 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, POST, DELETE, PUT
+Access-Control-Allow-Headers: Content-Type, api_key, Authorization
+Content-Type: application/json
+Transfer-Encoding: chunked
+Server: Jetty(9.4.58.v20250814)

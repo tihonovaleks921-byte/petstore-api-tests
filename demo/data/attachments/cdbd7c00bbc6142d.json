@@ -1,0 +1,18 @@
+{
+  "id": 9130216395,
+  "category": {
+    "id": 98,
+    "name": "cats"
+  },
+  "name": "qa-justin-5435",
+  "photoUrls": [
+    "https://placekittens.com/896/458"
+  ],
+  "tags": [
+    {
+      "id": 14,
+      "name": "autotest"
+    }
+  ],
+  "status": "available"
+}

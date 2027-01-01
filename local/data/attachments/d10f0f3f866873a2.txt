@@ -1,0 +1,5 @@
+14:27:19 [INFO] http: POST http://localhost:8080/v2/pet -> 200 (5 ms)
+14:27:19 [INFO] http: GET http://localhost:8080/v2/pet/9168458772 -> 200 (2 ms)
+14:27:19 [INFO] http: POST http://localhost:8080/v2/store/order -> 200 (9 ms)
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/store/order/9164987038 -> 200 (3 ms)
+14:27:19 [INFO] http: DELETE http://localhost:8080/v2/pet/9168458772 -> 200 (2 ms)
